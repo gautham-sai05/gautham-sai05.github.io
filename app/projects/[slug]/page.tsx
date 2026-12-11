@@ -1,186 +1,170 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, ExternalLink, Github } from 'lucide-react';
-import { projects } from '@/content/data/projects';
+import { notFound } from 'next/navigation';
+import { getProject, projects } from '@/content/projects';
+import { site } from '@/content/site';
+import { Figure } from '@/components/ui/Figure';
+import { SpecTable } from '@/components/ui/SpecTable';
+import { Tilt } from '@/components/ui/Tilt';
+import { Tag } from '@/components/ui/Button';
+import { Icon } from '@/components/ui/Icon';
+import { Reveal } from '@/components/ui/Reveal';
+import { ProjectFigure } from '@/components/figures/Figures';
+import { FigurePlayer } from '@/components/figures/FigurePlayer';
 
-type Props = {
-  params: Promise<{ slug: string }>;
-};
+export const dynamicParams = false;
 
-export async function generateStaticParams() {
+export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const project = projects.find((p) => p.slug === slug);
-  if (!project) return { title: 'Project Not Found' };
-
+  const p = getProject(slug);
+  if (!p) return {};
   return {
-    title: `${project.title} | Gautham Sai`,
-    description: project.summary,
-    openGraph: {
-      title: `${project.title}`,
-      description: project.summary,
-      type: 'article',
-    },
+    title: p.title,
+    description: p.line,
+    alternates: { canonical: `/projects/${p.slug}/` },
+    openGraph: { title: `${p.title} | ${site.name}`, description: p.line, url: `${site.url}/projects/${p.slug}/`, images: ['/og.png'] },
   };
 }
 
-export default async function ProjectPage({ params }: Props) {
+export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const project = projects.find((p) => p.slug === slug);
-
-  if (!project) {
-    notFound();
-  }
+  const p = getProject(slug);
+  if (!p) notFound();
+  const i = projects.findIndex((x) => x.slug === p.slug);
+  const prev = projects[(i - 1 + projects.length) % projects.length];
+  const next = projects[(i + 1) % projects.length];
 
   return (
-    <div className="site-shell">
-      <section className="section-surface">
-        <div className="container" style={{ maxWidth: '1100px' }}>
-          <Link href="/projects" className="text-link" style={{ marginBottom: '1.5rem', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
-            <ArrowLeft size={16} /> Back to Projects
-          </Link>
+    <article className="pb-24 pt-24 md:pt-28">
+      <div className="shell">
+        <Link href="/#work" className="group inline-flex min-h-11 items-center gap-2 text-[0.9rem] text-ink-2 hover:text-ink">
+          <Icon name="arrow" className="rotate-180 transition-transform group-hover:-translate-x-1" />
+          All work
+        </Link>
 
-          <div className="project-panel-header" style={{ marginBottom: '1.5rem' }}>
-            <div>
-              <div className="card-kicker">{project.status.toUpperCase()}</div>
-              <h1 style={{ fontSize: 'clamp(1.8rem, 3vw, 2.8rem)', marginBottom: '0.25rem' }}>
-                {project.title}
-              </h1>
-            </div>
-            <span className="panel-tag">{project.subtitle}</span>
+        <header className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-end">
+          <div>
+            <p className="mono text-[0.72rem] text-ink-3">
+              {p.kind} <span className="text-rule-strong">/</span> {p.year}
+            </p>
+            <h1 className="display mt-3 text-[clamp(2.6rem,7vw,6.2rem)]">{p.title}</h1>
           </div>
+          <div>
+            <p className="wide max-w-[34ch] text-[clamp(1.15rem,1.8vw,1.4rem)] font-[560] leading-[1.25]">{p.line}</p>
+            {p.role ? <p className="mt-3 text-[0.92rem] text-ink-2">{p.role}</p> : null}
+          </div>
+        </header>
 
-          <p style={{ color: 'var(--color-text-muted)', fontSize: '1.08rem', marginBottom: '1.5rem', maxWidth: '800px' }}>
-            {project.summary}
-          </p>
-
-          <div className="project-body-grid" style={{ marginBottom: '2rem' }}>
-            <div className="project-body-copy">
-              <h3 style={{ fontSize: '1.2rem', marginBottom: '0.7rem', fontWeight: 600 }}>Problem</h3>
-              <p style={{ color: 'var(--color-text-muted)', lineHeight: 1.8, marginBottom: '1.2rem' }}>
-                {project.problem}
-              </p>
-
-              <h3 style={{ fontSize: '1.2rem', marginBottom: '0.7rem', fontWeight: 600 }}>Objectives</h3>
-              <ul style={{ paddingLeft: '1.2rem', color: 'var(--color-text-muted)', lineHeight: 1.8, marginBottom: '1.2rem' }}>
-                {project.objectives.map((obj) => (
-                  <li key={obj}>{obj}</li>
-                ))}
-              </ul>
-
-              <h3 style={{ fontSize: '1.2rem', marginBottom: '0.7rem', fontWeight: 600 }}>Architecture</h3>
-              <p style={{ color: 'var(--color-text-muted)', lineHeight: 1.8, marginBottom: '1.2rem' }}>
-                {project.architecture}
-              </p>
-
-              {project.hardware && (
-                <>
-                  <h3 style={{ fontSize: '1.2rem', marginBottom: '0.7rem', fontWeight: 600 }}>Hardware</h3>
-                  <p style={{ color: 'var(--color-text-muted)', lineHeight: 1.8, marginBottom: '1.2rem' }}>
-                    {project.hardware}
-                  </p>
-                </>
-              )}
-
-              {project.firmware && (
-                <>
-                  <h3 style={{ fontSize: '1.2rem', marginBottom: '0.7rem', fontWeight: 600 }}>Firmware</h3>
-                  <p style={{ color: 'var(--color-text-muted)', lineHeight: 1.8, marginBottom: '1.2rem' }}>
-                    {project.firmware}
-                  </p>
-                </>
-              )}
-
-              <h3 style={{ fontSize: '1.2rem', marginBottom: '0.7rem', fontWeight: 600 }}>Challenges</h3>
-              <ul style={{ paddingLeft: '1.2rem', color: 'var(--color-text-muted)', lineHeight: 1.8, marginBottom: '1.2rem' }}>
-                {project.challenges.map((challenge) => (
-                  <li key={challenge}>{challenge}</li>
-                ))}
-              </ul>
-
-              <h3 style={{ fontSize: '1.2rem', marginBottom: '0.7rem', fontWeight: 600 }}>Results</h3>
-              <ul style={{ paddingLeft: '1.2rem', color: 'var(--color-text-muted)', lineHeight: 1.8, marginBottom: '1.2rem' }}>
-                {project.results.map((result) => (
-                  <li key={result}>{result}</li>
-                ))}
-              </ul>
-
-              <h3 style={{ fontSize: '1.2rem', marginBottom: '0.7rem', fontWeight: 600 }}>Lessons Learned</h3>
-              <ul style={{ paddingLeft: '1.2rem', color: 'var(--color-text-muted)', lineHeight: 1.8, marginBottom: '1.2rem' }}>
-                {project.lessons.map((lesson) => (
-                  <li key={lesson}>{lesson}</li>
-                ))}
-              </ul>
-
-              <h3 style={{ fontSize: '1.2rem', marginBottom: '0.7rem', fontWeight: 600 }}>Future Work</h3>
-              <ul style={{ paddingLeft: '1.2rem', color: 'var(--color-text-muted)', lineHeight: 1.8 }}>
-                {project.futureWork.map((work) => (
-                  <li key={work}>{work}</li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="project-rail">
-              <div className="rail-block">
-                <span className="rail-label">Tech Stack</span>
-                <div className="tag-row">
-                  {project.techStack.map((tech) => (
-                    <span key={tech} className="chip tertiary">
-                      {tech}
-                    </span>
-                  ))}
+        <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+          <Tilt max={4}>
+            <Figure n="1" caption={`${p.title}, drawn from the parts list`} kind="illustration" plateClassName="aspect-[8/5]">
+              <FigurePlayer className="h-full w-full p-3" >
+                <div className="h-full w-full" data-flood={p.figure === 'can' ? 'true' : undefined}>
+                  <ProjectFigure id={p.figure} />
                 </div>
-              </div>
-
-              {project.tags.length > 0 && (
-                <div className="rail-block">
-                  <span className="rail-label">Tags</span>
-                  <div className="tag-row">
-                    {project.tags.map((tag) => (
-                      <span key={tag} className="chip tertiary">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <div className="rail-block">
-                <span className="rail-label">Year</span>
-                <p style={{ color: 'var(--color-text-muted)' }}>{project.year}</p>
-              </div>
+              </FigurePlayer>
+            </Figure>
+          </Tilt>
+          <section aria-labelledby="parts">
+            <h2 id="parts" className="wide text-[1.35rem] font-[750]">Parts and numbers</h2>
+            <SpecTable specs={p.specs} className="mt-4" />
+            <div className="mt-6 flex flex-wrap gap-1.5">
+              {p.stack.map((s) => (
+                <Tag key={s}>{s}</Tag>
+              ))}
             </div>
-          </div>
-
-          <div className="panel-actions">
-            {project.github && (
-              <a href={project.github} target="_blank" rel="noreferrer" className="btn-secondary btn-small">
-                <Github size={14} /> Repository
-              </a>
-            )}
-            {project.paper && (
-              <a href={project.paper} target="_blank" rel="noreferrer" className="btn-secondary btn-small">
-                <ExternalLink size={14} /> Paper
-              </a>
-            )}
-          </div>
+          </section>
         </div>
-      </section>
 
-      <section className="section-panel">
-        <div className="container" style={{ maxWidth: '1100px' }}>
-          <div className="eyebrow">EXPLORE MORE</div>
-          <h2 className="section-title">View all projects</h2>
-          <Link href="/projects" className="btn-primary" style={{ marginTop: '1rem' }}>
-            Portfolio <ExternalLink size={16} />
+        <div className="mt-16 grid gap-12 lg:grid-cols-[15rem_minmax(0,1fr)]">
+          <h2 className="wide text-[1.35rem] font-[750] lg:sticky lg:top-24 lg:self-start">What I did</h2>
+          <ol className="max-w-[62ch] space-y-4">
+            {p.did.map((d, k) => (
+              <Reveal as="li" key={k} delay={k * 60} className="flex gap-4 text-[1.08rem] leading-snug">
+                <span className="mono tnum mt-1 shrink-0 text-[0.7rem] text-signal">{String(k + 1).padStart(2, '0')}</span>
+                <span>{d}</span>
+              </Reveal>
+            ))}
+          </ol>
+
+          {p.sections?.map((s) => (
+            <SectionBlock key={s.heading} heading={s.heading} body={s.body} points={s.points} />
+          ))}
+
+          {p.gallery?.length ? (
+            <>
+              <h2 className="wide text-[1.35rem] font-[750] lg:sticky lg:top-24 lg:self-start">From the repo</h2>
+              <div className="grid gap-8 sm:grid-cols-2">
+                {p.gallery.map((g, k) => (
+                  <Figure
+                    key={g.src}
+                    n={`${k + 2}`}
+                    caption={g.caption ?? g.alt}
+                    kind={g.kind}
+                    className={k === 0 ? 'sm:col-span-2' : undefined}
+                    plateClassName="bg-white"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={g.src} alt={g.alt} width={g.width} height={g.height} loading="lazy" decoding="async" className="h-auto w-full" />
+                  </Figure>
+                ))}
+              </div>
+            </>
+          ) : null}
+
+          {p.links?.length ? (
+            <>
+              <h2 className="wide text-[1.35rem] font-[750]">Links</h2>
+              <ul className="flex flex-wrap gap-3">
+                {p.links.map((l) => (
+                  <li key={l.href}>
+                    <a href={l.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-rule-strong px-4 font-semibold transition-colors hover:border-signal hover:text-signal">
+                      {l.label}
+                      <Icon name="out" size={14} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+        </div>
+
+        <nav aria-label="More projects" className="mt-24 grid gap-4 border-t border-rule-strong pt-6 sm:grid-cols-2">
+          <Link href={`/projects/${prev.slug}/`} className="group flex min-h-11 flex-col py-2">
+            <span className="text-[0.8rem] text-ink-3">Previous</span>
+            <span className="wide text-[1.3rem] font-[750] transition-colors group-hover:text-signal">{prev.title}</span>
           </Link>
-        </div>
-      </section>
-    </div>
+          <Link href={`/projects/${next.slug}/`} className="group flex min-h-11 flex-col py-2 sm:items-end sm:text-right">
+            <span className="text-[0.8rem] text-ink-3">Next</span>
+            <span className="wide text-[1.3rem] font-[750] transition-colors group-hover:text-signal">{next.title}</span>
+          </Link>
+        </nav>
+      </div>
+    </article>
   );
 }
 
+function SectionBlock({ heading, body, points }: { heading: string; body?: string; points?: string[] }) {
+  return (
+    <>
+      <h2 className="wide text-[1.35rem] font-[750] lg:sticky lg:top-24 lg:self-start">{heading}</h2>
+      <div className="max-w-[62ch] text-[1.05rem] leading-snug">
+        {body ? <p>{body}</p> : null}
+        {points?.length ? (
+          <ul className="mt-2 space-y-2">
+            {points.map((pt) => (
+              <li key={pt} className="flex gap-3">
+                <span className="mt-[0.6rem] h-px w-3 shrink-0 bg-signal" aria-hidden="true" />
+                {pt}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+    </>
+  );
+}

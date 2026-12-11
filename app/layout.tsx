@@ -1,80 +1,93 @@
-import type { Metadata } from 'next';
-import { IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google';
+import type { Metadata, Viewport } from 'next';
+import { Archivo, Martian_Mono } from 'next/font/google';
 import './globals.css';
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
+import { site } from '@/content/site';
+import { Header } from '@/components/shell/Header';
+import { Footer } from '@/components/shell/Footer';
+import { CommandPalette } from '@/components/shell/CommandPalette';
+import { StatusBar } from '@/components/shell/StatusBar';
 
-const plexSans = IBM_Plex_Sans({
+const sans = Archivo({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-plex-sans',
+  axes: ['wdth'],
+  variable: '--font-sans',
   display: 'swap',
 });
 
-const plexMono = IBM_Plex_Mono({
+const mono = Martian_Mono({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600'],
-  variable: '--font-plex-mono',
+  axes: ['wdth'],
+  variable: '--font-mono',
   display: 'swap',
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://gautham-sai05.github.io'),
-  title: {
-    default: 'Gautham Sai — Embedded Systems & Hardware Security',
-    template: '%s | Gautham Sai',
-  },
-  description:
-    'Embedded systems, hardware security, automotive security, firmware engineering, PCB design, and research portfolio by Gautham Sai.',
-  keywords: [
-    'Gautham Sai',
-    'embedded systems',
-    'hardware security',
-    'embedded security',
-    'automotive security',
-    'firmware development',
-    'PCB design',
-    'side-channel analysis',
-    'CAN security',
-    'ESP32',
-    'STM32',
-    'Team bi0s',
-    'security research',
-  ],
-  authors: [{ name: 'Gautham Sai', url: 'https://gautham-sai05.github.io' }],
-  creator: 'Gautham Sai',
+  metadataBase: new URL(site.url),
+  title: { default: site.title, template: '%s | Gautham Sai' },
+  description: site.description,
+  alternates: { canonical: '/' },
+  authors: [{ name: site.name, url: site.url }],
   openGraph: {
-    type: 'website',
-    locale: 'en_IN',
-    url: 'https://gautham-sai05.github.io',
-    siteName: 'Gautham Sai — Embedded Security Portfolio',
-    title: 'Gautham Sai — Embedded Systems & Hardware Security',
-    description:
-      'Building embedded hardware, firmware, and security research across hardware, automotive, and wireless systems.',
+    type: 'profile',
+    url: site.url,
+    siteName: site.name,
+    title: site.title,
+    description: site.description,
+    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Gautham Sai: a logic analyser capture decoding his name' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Gautham Sai — Embedded Systems & Hardware Security',
-    description:
-      'Embedded systems, hardware security, and security research portfolio from Gautham Sai.',
-  },
-  robots: {
-    index: true,
-    follow: true,
+    title: site.title,
+    description: site.description,
+    images: ['/og.png'],
   },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#edf0f0' },
+    { media: '(prefers-color-scheme: dark)', color: '#0f1417' },
+  ],
+};
+
+// Runs before paint: picks the saved theme or the OS one, so there is no flash.
+const themeScript = `(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}d.dataset.theme=t}catch(e){d.dataset.theme='light'}})();`;
+
+const personLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: site.url,
+  email: `mailto:${site.email}`,
+  jobTitle: 'Hardware Team Lead',
+  worksFor: { '@type': 'Organization', name: 'Team bi0s', url: site.links.bi0s },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Amrita Vishwa Vidyapeetham, Amritapuri' },
+  address: { '@type': 'PostalAddress', addressRegion: 'Kerala', addressCountry: 'IN' },
+  knowsAbout: ['Hardware security', 'Embedded systems', 'PCB design', 'Side-channel analysis', 'Automotive security', 'CAN bus'],
+  sameAs: [site.links.github, site.links.linkedin],
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${plexSans.variable} ${plexMono.variable}`}>
-      <body className="font-sans bg-background text-text antialiased">
-        <Navbar />
-        <main id="main-content">{children}</main>
+    <html lang="en" data-theme="light" suppressHydrationWarning className={`${sans.variable} ${mono.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personLd) }} />
+      </head>
+      <body>
+        <a
+          href="#main"
+          className="fixed left-3 top-3 z-50 -translate-y-24 rounded-full bg-ink px-4 py-2.5 text-sm font-semibold text-bg transition-transform focus:translate-y-0"
+        >
+          Skip to content
+        </a>
+        <Header />
+        <main id="main" tabIndex={-1} className="outline-none">
+          {children}
+        </main>
         <Footer />
+        <CommandPalette />
+        <StatusBar />
       </body>
     </html>
   );
