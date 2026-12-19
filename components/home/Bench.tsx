@@ -1,6 +1,5 @@
 import { bench } from '@/content/site';
 import { Icon } from '@/components/ui/Icon';
-import { Tag } from '@/components/ui/Button';
 import { Reveal } from '@/components/ui/Reveal';
 import { TheyyamBadge } from './TheyyamBadge';
 
@@ -38,11 +37,6 @@ function BenchRow({ item, big }: { item: (typeof bench)[number]; big?: boolean }
         {item.href ? <Icon name="out" size={14} className="ml-auto shrink-0 text-ink-3 transition-[color,transform] group-hover/b:-translate-y-0.5 group-hover/b:translate-x-0.5 group-hover/b:text-signal" /> : null}
       </span>
       <span className="mt-1 block max-w-[52ch] text-[0.95rem] leading-snug text-ink-2">{item.line}</span>
-      <span className="mt-2 flex flex-wrap gap-1.5">
-        {item.tags.map((t) => (
-          <Tag key={t}>{t}</Tag>
-        ))}
-      </span>
     </>
   );
   return item.href ? (

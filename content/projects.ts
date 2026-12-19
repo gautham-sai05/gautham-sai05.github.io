@@ -21,9 +21,21 @@ export type GalleryImage = {
   width: number;
   height: number;
   caption?: string;
-  /** 'real' = from his repos. 'illustration' = generated for this site. */
-  kind: 'real' | 'illustration';
+  /**
+   * 'real' = an image from a repo (his own, or a project he contributed to).
+   * 'render' = a 3D-style render generated for this site.
+   * 'illustration' = a flat drawing generated for this site.
+   */
+  kind: 'real' | 'render' | 'illustration';
+  /** Visible credit line, required for third-party images. */
   credit?: string;
+  creditHref?: string;
+  /** Overrides the printed kind label, e.g. 'Photo' or 'Screenshot'. */
+  label?: string;
+  /** Screenshot with its own white background: white plate. */
+  onWhite?: boolean;
+  /** Photo shot on black: dark plate in both themes. */
+  plate?: 'dark';
 };
 
 export type ProjectSection = {
@@ -53,7 +65,13 @@ export type Project = {
   /** Hex channel colour (see --ch-* tokens) used as the project accent in figures. */
   channel: 'uart' | 'can' | 'pwr' | 'clk' | 'sig';
   links?: ExternalLink[];
+  /** Lead image for the homepage entry and the top of the project page. Falls back to the drawing. */
+  cover?: GalleryImage;
+  /** Lead image on the project page when it should differ from the homepage cover. */
+  lead?: GalleryImage;
   gallery?: GalleryImage[];
+  /** UI screenshots, shown as a strip. */
+  screens?: GalleryImage[];
   sections?: ProjectSection[];
 };
 
@@ -80,6 +98,28 @@ export const projects: Project[] = [
     stack: ['ESP32-C6', 'STM32F103', 'W5500', 'CAN', 'UDS', 'ISO-TP', 'UART', 'I2C', 'SPI', 'SWD', 'BLE', 'Wi-Fi'],
     figure: 'compatriot',
     channel: 'can',
+    cover: {
+      src: '/images/compatriot/board-cutout.webp',
+      alt: 'Photo of the white CompatrIoT V3 board at an angle: Ethernet jack, ESP32-C6 module, headers, and an LCD showing the CompatrIoT splash screen',
+      width: 1091,
+      height: 811,
+      caption: 'CompatrIoT V3, powered up.',
+      kind: 'real',
+      label: 'Photo',
+      credit: 'Photo: The Wired Village', creditHref: 'https://thewiredvillage.com',
+    },
+    gallery: [
+      {
+        src: '/images/wired-village/kits-table.webp',
+        alt: 'CompatrIoT boards and Vanguard badges laid out on a black tablecloth at an event',
+        width: 1200,
+        height: 900,
+        caption: 'Kits on the Wired Village table: CompatrIoT boards in front, Vanguard badges behind.',
+        kind: 'real',
+        label: 'Photo',
+        credit: 'Photo: The Wired Village', creditHref: 'https://thewiredvillage.com',
+      },
+    ],
     links: [
       { label: 'CompatrIoT on GitHub (traboda)', href: 'https://github.com/traboda/CompatrIoT' },
       { label: 'The Wired Village', href: 'https://thewiredvillage.com' },
@@ -104,7 +144,10 @@ export const projects: Project[] = [
     specs: [
       { k: 'Module', v: 'ESP32-S3-WROOM-1' },
       { k: 'Flash', v: '16 MB', num: 16, suffix: ' MB' },
-      { k: 'Radios', v: 'LoRa, BLE' },
+      { k: 'Display', v: '320×240 TFT, ST7789' },
+      { k: 'Radios', v: 'LoRa 433 MHz, BLE' },
+      { k: 'Inputs', v: 'Joystick + 5 buttons' },
+      { k: 'Back LEDs', v: '14, two 74HC595', num: 14, suffix: ', two 74HC595' },
       { k: 'Event', v: 'INCTF 2026' },
     ],
     did: [
@@ -113,9 +156,71 @@ export const projects: Project[] = [
       'Wrote the INCTF 2026 hardware CTF firmware, and the provisioning, flashing and monitoring workflow.',
       'The platform was also adapted for use in SYSRUPT V2.',
     ],
-    stack: ['ESP32-S3', 'LoRa', 'BLE', 'PCB design', 'Firmware', 'Provisioning'],
+    stack: ['ESP32-S3', 'LoRa (LLCC68)', 'BLE', 'ST7789', '74HC595', 'PCB design', 'Firmware', 'Provisioning'],
     figure: 'vanguard',
     channel: 'uart',
+    cover: {
+      src: '/images/vanguard-badge/cutout.webp',
+      alt: 'Photo of the Vanguard badge straight on: black PCB shaped like a fighter craft, with a colour display, a spring antenna, a red joystick and buttons',
+      width: 1155,
+      height: 1144,
+      caption: 'Vanguard, front.',
+      kind: 'real',
+      label: 'Photo',
+      credit: 'Photo: The Wired Village', creditHref: 'https://thewiredvillage.com',
+    },
+    lead: {
+      src: '/images/vanguard-badge/front-photo.webp',
+      alt: 'Studio photo of the assembled Vanguard badge on black, its display showing the Amrita InCTF Vanguard boot screen',
+      width: 900,
+      height: 1150,
+      caption: 'Vanguard, assembled, showing the boot screen.',
+      kind: 'real',
+      label: 'Photo',
+      plate: 'dark',
+    },
+    gallery: [
+      {
+        src: '/images/vanguard-badge/back-photo.webp',
+        alt: 'Studio photo of the back of the Vanguard badge: a battery in its holder, the ESP32-S3 module, the LoRa module under the spring antenna and a USB-C port',
+        width: 900,
+        height: 1150,
+        caption: 'The back: battery holder, ESP32-S3 module, LoRa module, USB-C.',
+        kind: 'real',
+        label: 'Photo',
+        plate: 'dark',
+      },
+      {
+        src: '/images/wired-village/kits-table.webp',
+        alt: 'Vanguard badges and CompatrIoT boards laid out on a black tablecloth at an event',
+        width: 1200,
+        height: 900,
+        caption: 'Badges on the Wired Village table.',
+        kind: 'real',
+        label: 'Photo',
+        credit: 'Photo: The Wired Village', creditHref: 'https://thewiredvillage.com',
+      },
+    ],
+    screens: [
+      { src: '/images/vanguard-badge/ui/home-screen.webp', alt: 'Vanguard boot screen with the Amrita InCTF logo', width: 720, height: 574, caption: 'Boot screen.', kind: 'real', label: 'Screenshot' },
+      { src: '/images/vanguard-badge/ui/main-menu.webp', alt: 'Vanguard main menu listing Challenges, PeerDrop (BLE), Games, Music Player, Settings and Diagnostics, Contacts Manager, Radio Chat', width: 720, height: 541, caption: 'Main menu: challenges, PeerDrop, games, music, settings, contacts, radio chat.', kind: 'real', label: 'Screenshot' },
+      { src: '/images/vanguard-badge/ui/radio-chat.webp', alt: 'Radio Chat screen with Quick Messages, Morse (CW), Attack and Back', width: 720, height: 541, caption: 'Radio Chat over LoRa, with a Morse (CW) mode.', kind: 'real', label: 'Screenshot' },
+      { src: '/images/vanguard-badge/ui/peerdrop.webp', alt: 'PeerDrop screen searching for nearby badges', width: 720, height: 542, caption: 'PeerDrop: badge-to-badge contact exchange over BLE.', kind: 'real', label: 'Screenshot' },
+      { src: '/images/vanguard-badge/ui/game-menu.webp', alt: 'Game menu listing Tetris, Snake, Space Shooter, 2048 and Ship Battle', width: 720, height: 514, caption: 'Five games, Tetris to Ship Battle.', kind: 'real', label: 'Screenshot' },
+      { src: '/images/vanguard-badge/ui/music-player.webp', alt: 'Music player screen with a cassette graphic', width: 720, height: 544, caption: 'Music player. It also drives an LED visualiser.', kind: 'real', label: 'Screenshot' },
+    ],
+    sections: [
+      {
+        heading: 'What runs on it',
+        points: [
+          'The INCTF 2026 hardware CTF challenges.',
+          'Radio Chat between badges over LoRa, with a Morse (CW) mode.',
+          'PeerDrop: contact exchange between two badges over BLE.',
+          'Five games: Tetris, Snake, Space Shooter, 2048, Ship Battle.',
+          'A music player that drives an LED visualiser, plus contacts and settings.',
+        ],
+      },
+    ],
   },
   {
     slug: 'can-bus-security-toolkit',
@@ -138,12 +243,12 @@ export const projects: Project[] = [
     figure: 'can',
     channel: 'can',
     links: [{ label: 'Source on GitHub', href: 'https://github.com/gautham-sai05/CAN-Bus-Communication-Security-Toolkit' }],
+    cover: { src: '/images/can/circuit.webp', alt: 'Wiring diagram: two Arduino Nanos each wired over SPI to an MCP2515 CAN module, the modules joined by CANH and CANL', width: 1021, height: 389, caption: 'Wiring: Nano to MCP2515 over SPI, modules joined on CANH and CANL.', kind: 'real', onWhite: true },
     gallery: [
-      { src: '/images/can/circuit.webp', alt: 'Wiring diagram: two Arduino Nanos each wired over SPI to an MCP2515 CAN module, the modules joined by CANH and CANL', width: 1021, height: 389, caption: 'Wiring, two of the three nodes.', kind: 'real' },
-      { src: '/images/can/signal.webp', alt: 'Logic analyser capture of SPI traffic with decoded bytes', width: 796, height: 384, caption: 'SPI between Nano and MCP2515, decoded.', kind: 'real' },
-      { src: '/images/can/sniffer.webp', alt: 'Serial monitor output of the sniffer mode listing received CAN packets', width: 501, height: 308, caption: 'Sniffing mode.', kind: 'real' },
-      { src: '/images/can/dos.webp', alt: 'Serial monitor output showing denial of service in process', width: 357, height: 179, caption: 'DoS mode.', kind: 'real' },
-      { src: '/images/can/menu.webp', alt: 'Serial menu of the tool node offering sniffing, denial of service and injection', width: 518, height: 173, caption: 'Tool node menu.', kind: 'real' },
+      { src: '/images/can/menu.webp', alt: 'Serial menu of the tool node offering sniffing, denial of service and injection', width: 518, height: 173, caption: 'Tool node menu.', kind: 'real', onWhite: true },
+      { src: '/images/can/sniffer.webp', alt: 'Serial monitor output of the sniffer mode listing received CAN packets', width: 501, height: 308, caption: 'Sniffer output.', kind: 'real', onWhite: true },
+      { src: '/images/can/dos.webp', alt: 'Serial monitor output showing denial of service in process', width: 357, height: 179, caption: 'DoS output.', kind: 'real', onWhite: true },
+      { src: '/images/can/signal.webp', alt: 'Logic analyser view of SPI traffic with decoded bytes', width: 796, height: 384, caption: 'Signal view: SPI between Nano and MCP2515, decoded.', kind: 'real' },
     ],
   },
   {
@@ -190,6 +295,14 @@ export const projects: Project[] = [
     stack: ['IMU', 'PWM', 'Bluetooth', 'Embedded C'],
     figure: 'glove',
     channel: 'pwr',
+    cover: {
+      src: '/images/smart-anti-tremor-glove/render.webp',
+      alt: 'Render of a dark knit glove with five coin vibration motors at the fingertips, an IMU board on the back of the hand and a Bluetooth module on the cuff',
+      width: 912,
+      height: 945,
+      caption: 'The glove, stylised: IMU, five vibration motors, Bluetooth.',
+      kind: 'render',
+    },
     links: [{ label: 'Paper (DOI)', href: 'https://doi.org/10.1109/IDCIOT67589.2026.11455655' }],
   },
 ];

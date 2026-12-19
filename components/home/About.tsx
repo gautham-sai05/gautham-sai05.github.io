@@ -26,15 +26,7 @@ export function About() {
           </dl>
 
           <div className="mt-8">
-            <p className="text-[0.85rem] text-ink-3">Into right now</p>
-            <ul className="mt-2 flex flex-wrap gap-2">
-              {about.now.map((n) => (
-                <li key={n} className="rounded-full border border-rule-strong px-3 py-1 text-[0.85rem] transition-colors hover:border-signal hover:text-signal">
-                  {n}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-4 text-[0.85rem] text-ink-3">
+            <p className="text-[0.85rem] text-ink-3">
               Daily driver: <span className="mono text-[0.78rem] text-ink-2">{about.setup}</span>
             </p>
           </div>

@@ -6,6 +6,8 @@ import { Header } from '@/components/shell/Header';
 import { Footer } from '@/components/shell/Footer';
 import { CommandPalette } from '@/components/shell/CommandPalette';
 import { StatusBar } from '@/components/shell/StatusBar';
+import { ScrollProgress } from '@/components/scroll/ScrollProgress';
+import { LightsOff } from '@/components/fun/LightsOff';
 
 const sans = Archivo({
   subsets: ['latin'],
@@ -88,6 +90,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer />
         <CommandPalette />
         <StatusBar />
+        <ScrollProgress />
+        <LightsOff />
       </body>
     </html>
   );

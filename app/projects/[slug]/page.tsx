@@ -6,11 +6,11 @@ import { site } from '@/content/site';
 import { Figure } from '@/components/ui/Figure';
 import { SpecTable } from '@/components/ui/SpecTable';
 import { Tilt } from '@/components/ui/Tilt';
-import { Tag } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { Reveal } from '@/components/ui/Reveal';
 import { ProjectFigure } from '@/components/figures/Figures';
 import { FigurePlayer } from '@/components/figures/FigurePlayer';
+import { ProjectImage } from '@/components/ui/ProjectImage';
 
 export const dynamicParams = false;
 
@@ -61,22 +61,15 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
         <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           <Tilt max={4}>
-            <Figure n="1" caption={`${p.title}, drawn from the parts list`} kind="illustration" plateClassName="aspect-[8/5]">
-              <FigurePlayer className="h-full w-full p-3" >
-                <div className="h-full w-full" data-flood={p.figure === 'can' ? 'true' : undefined}>
-                  <ProjectFigure id={p.figure} />
-                </div>
-              </FigurePlayer>
-            </Figure>
+            {p.lead ?? p.cover ? (
+              <ProjectImage img={(p.lead ?? p.cover)!} n="1" eager className={p.lead?.plate === 'dark' ? 'mx-auto max-w-[34rem]' : undefined} />
+            ) : (
+              <Drawing p={p} n="1" />
+            )}
           </Tilt>
           <section aria-labelledby="parts">
             <h2 id="parts" className="wide text-[1.35rem] font-[750]">Parts and numbers</h2>
             <SpecTable specs={p.specs} className="mt-4" />
-            <div className="mt-6 flex flex-wrap gap-1.5">
-              {p.stack.map((s) => (
-                <Tag key={s}>{s}</Tag>
-              ))}
-            </div>
           </section>
         </div>
 
@@ -97,22 +90,30 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
           {p.gallery?.length ? (
             <>
-              <h2 className="wide text-[1.35rem] font-[750] lg:sticky lg:top-24 lg:self-start">From the repo</h2>
+              <h2 className="wide text-[1.35rem] font-[750] lg:sticky lg:top-24 lg:self-start">Images</h2>
               <div className="grid gap-8 sm:grid-cols-2">
-                {p.gallery.map((g, k) => (
-                  <Figure
-                    key={g.src}
-                    n={`${k + 2}`}
-                    caption={g.caption ?? g.alt}
-                    kind={g.kind}
-                    className={k === 0 ? 'sm:col-span-2' : undefined}
-                    plateClassName="bg-white"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={g.src} alt={g.alt} width={g.width} height={g.height} loading="lazy" decoding="async" className="h-auto w-full" />
-                  </Figure>
+                {(p.lead && p.cover ? [p.cover, ...p.gallery] : p.gallery).map((g, k, arr) => (
+                  <ProjectImage key={g.src} img={g} n={`${k + 2}`} className={arr.length === 1 || (k === arr.length - 1 && k % 2 === 0) ? 'sm:col-span-2' : undefined} />
                 ))}
               </div>
+            </>
+          ) : null}
+
+          {p.screens?.length ? (
+            <>
+              <h2 className="wide text-[1.35rem] font-[750] lg:sticky lg:top-24 lg:self-start">On the screen</h2>
+              <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+                {p.screens.map((g) => (
+                  <ProjectImage key={g.src} img={g} />
+                ))}
+              </div>
+            </>
+          ) : null}
+
+          {p.cover ? (
+            <>
+              <h2 className="wide text-[1.35rem] font-[750] lg:sticky lg:top-24 lg:self-start">Block diagram</h2>
+              <Drawing p={p} n={`${(p.gallery?.length ?? 0) + (p.lead && p.cover ? 3 : 2)}`} />
             </>
           ) : null}
 
@@ -145,6 +146,18 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         </nav>
       </div>
     </article>
+  );
+}
+
+function Drawing({ p, n }: { p: NonNullable<ReturnType<typeof getProject>>; n: string }) {
+  return (
+    <Figure n={n} caption={`${p.title}: block diagram, drawn from the parts list`} kind="illustration" plateClassName="aspect-[8/5]">
+      <FigurePlayer className="h-full w-full p-3">
+        <div className="h-full w-full" data-flood={p.figure === 'can' ? 'true' : undefined}>
+          <ProjectFigure id={p.figure} />
+        </div>
+      </FigurePlayer>
+    </Figure>
   );
 }
 

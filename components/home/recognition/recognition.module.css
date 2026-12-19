@@ -1,0 +1,413 @@
+/* Recognition: a pegboard on the bench wall. Engraved result plates are
+   screwed to it; certificate tags hang from pegs and take a rubber stamp.
+   Plates and tags are physical objects with their own colours, tuned per
+   theme here; everything else reads the site tokens. */
+
+.board {
+  --rb-board: #dde3e3;
+  --rb-hole: #9fa9ac;
+  --rb-hole-lip: rgba(255, 255, 255, 0.7);
+  position: relative;
+  border-radius: 12px;
+  padding: clamp(1rem, 3.2vw, 2.25rem);
+  background-color: var(--rb-board);
+  background-image:
+    radial-gradient(circle at 50% 42%, var(--rb-hole) 2.6px, transparent 3.2px),
+    radial-gradient(circle at 50% 58%, var(--rb-hole-lip) 2.8px, transparent 3.4px);
+  background-size: 28px 28px;
+  background-position: 0 0;
+  box-shadow:
+    inset 0 0 0 1px var(--rule),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    var(--shadow-1);
+}
+:global([data-theme='dark']) .board {
+  --rb-board: #151c20;
+  --rb-hole: #040607;
+  --rb-hole-lip: rgba(255, 255, 255, 0.05);
+  box-shadow:
+    inset 0 0 0 1px var(--rule),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03),
+    var(--shadow-1);
+}
+
+/* ---------------------------------------------------------------- tape */
+/* Embossed label-maker tape. Black in both themes, like the real thing. */
+.tape {
+  display: inline-block;
+  position: relative;
+  padding: 0.3rem 0.7rem 0.32rem;
+  background: linear-gradient(180deg, #1d2326 0%, #0c0f11 55%, #15191b 100%);
+  color: #f1f3f3;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.9), 0 -1px 0 rgba(255, 255, 255, 0.18);
+  border-radius: 2px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 2px 3px rgba(0, 0, 0, 0.25);
+  transform: rotate(-0.8deg);
+  clip-path: polygon(0 0, 100% 0, 99% 50%, 100% 100%, 0 100%, 1% 50%);
+}
+
+/* --------------------------------------------------------------- plates */
+.plateWrap {
+  perspective: 1000px;
+  height: 100%;
+}
+
+.plate {
+  --rb-plate-ink: #1c2427;
+  --rb-plate-ink-2: #384449;
+  --rb-plate-fill: #a10f27; /* engraved, paint-filled */
+  --rb-plate-rule: rgba(0, 0, 0, 0.18);
+  --rb-plate-rule-lip: rgba(255, 255, 255, 0.6);
+  --rb-engrave: 0 1px 0 rgba(255, 255, 255, 0.6);
+  --rb-sheen: rgba(255, 255, 255, 0.55);
+  --rb-screw: radial-gradient(circle at 35% 30%, #ffffff 0, #cfd5d7 38%, #7f898d 100%);
+  --rb-slot: #4d575b;
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 7px;
+  padding: 1.55rem 1.6rem 1.45rem;
+  color: var(--rb-plate-ink);
+  background-color: #d3d9db;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.2) 0 1px, rgba(0, 0, 0, 0.022) 1px 2px, transparent 2px 3px),
+    linear-gradient(165deg, #f0f3f3 0%, #d6dcde 48%, #c5ccce 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.14),
+    0 0 0 1px rgba(18, 23, 25, 0.2),
+    0 2px 3px rgba(18, 23, 25, 0.14),
+    0 14px 26px -14px rgba(18, 23, 25, 0.5);
+  transform: rotateX(0deg) rotateY(0deg);
+  transition: transform 700ms cubic-bezier(0.2, 0.9, 0.25, 1);
+  will-change: transform;
+}
+.plate[data-active='true'] {
+  transition-duration: 140ms;
+  transition-timing-function: ease-out;
+}
+:global([data-theme='dark']) .plate {
+  --rb-plate-ink: #e9edee;
+  --rb-plate-ink-2: #b3bec2;
+  --rb-plate-fill: #e7a86c;
+  --rb-plate-rule: rgba(0, 0, 0, 0.65);
+  --rb-plate-rule-lip: rgba(255, 255, 255, 0.07);
+  --rb-engrave: 0 -1px 0 rgba(0, 0, 0, 0.75);
+  --rb-sheen: rgba(255, 255, 255, 0.1);
+  --rb-screw: radial-gradient(circle at 35% 30%, #8c979b 0, #3d474c 45%, #14191c 100%);
+  --rb-slot: #0a0d0f;
+  background-color: #1a2226;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.022) 0 1px, rgba(0, 0, 0, 0.08) 1px 2px, transparent 2px 3px),
+    linear-gradient(165deg, #273136 0%, #1a2226 50%, #12181b 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(0, 0, 0, 0.6),
+    0 2px 3px rgba(0, 0, 0, 0.45),
+    0 16px 30px -14px rgba(0, 0, 0, 0.85);
+}
+
+.engraved {
+  text-shadow: var(--rb-engrave);
+}
+.fill {
+  color: var(--rb-plate-fill);
+}
+.ink2 {
+  color: var(--rb-plate-ink-2);
+}
+
+/* An engraved hairline: a dark cut with a light lip under it. */
+.cut {
+  height: 0;
+  border-top: 1px solid var(--rb-plate-rule);
+  box-shadow: 0 1px 0 var(--rb-plate-rule-lip);
+}
+
+.screw {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: var(--rb-screw);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+.screw::after {
+  content: '';
+  position: absolute;
+  left: 1.5px;
+  right: 1.5px;
+  top: 4.6px;
+  height: 1.8px;
+  border-radius: 1px;
+  background: var(--rb-slot);
+  transform: rotate(var(--a, 30deg));
+}
+
+/* A soft highlight that follows the pointer. Moves by transform only. */
+.sheen {
+  position: absolute;
+  left: 10%;
+  top: 50%;
+  width: 80%;
+  aspect-ratio: 1;
+  margin-top: -40%;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, var(--rb-sheen), transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 400ms ease;
+}
+.plate[data-active='true'] .sheen {
+  opacity: 1;
+}
+
+/* A light streak that crosses the plate once: on first view, or on tap. */
+.streak {
+  position: absolute;
+  top: -30%;
+  bottom: -30%;
+  left: 0;
+  width: 34%;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 15%, var(--rb-sheen) 50%, transparent 85%);
+  transform: translate3d(-120%, 0, 0) skewX(-12deg);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .streak[data-sweep='true'] {
+    animation: rb-sweep 1150ms cubic-bezier(0.45, 0.05, 0.25, 1) var(--d, 0ms) both;
+  }
+}
+@keyframes rb-sweep {
+  0% {
+    opacity: 1;
+    transform: translate3d(-120%, 0, 0) skewX(-12deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(420%, 0, 0) skewX(-12deg);
+  }
+}
+
+/* ----------------------------------------------------------------- tags */
+.tagCell {
+  position: relative;
+  padding-top: 0.5rem;
+}
+
+.peg {
+  position: absolute;
+  left: 50%;
+  /* centred in the tag's eyelet: cell padding + eyelet top + ring radius */
+  top: calc(0.5rem + 0.62rem + 4px);
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0, #c7ced0 40%, #6f797d 100%);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.2);
+  z-index: 2;
+}
+:global([data-theme='dark']) .peg {
+  background: radial-gradient(circle at 35% 30%, #a7b1b4 0, #4b565b 45%, #171c1f 100%);
+}
+
+/* Swings from the peg. Inline transform from the pointer. */
+.hang {
+  position: relative;
+  transform-origin: 50% calc(0.62rem + 9px);
+  transition: transform 1000ms cubic-bezier(0.34, 1.7, 0.5, 1);
+  will-change: transform;
+}
+.hang[data-fast='true'] {
+  transition: transform 140ms ease-out;
+}
+
+
+/* A jolt when the stamp lands. Separate layer so it composes with the swing. */
+.jolt {
+  transform-origin: 50% 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .jolt[data-hit='a'] {
+    animation: rb-jolt-a 520ms cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+  .jolt[data-hit='b'] {
+    animation: rb-jolt-b 520ms cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+}
+@keyframes rb-jolt-a {
+  0% {
+    transform: none;
+  }
+  22% {
+    transform: translate3d(0, 3px, 0) rotate(-1.6deg) scale(0.992);
+  }
+  60% {
+    transform: translate3d(0, -1px, 0) rotate(0.8deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes rb-jolt-b {
+  0% {
+    transform: none;
+  }
+  22% {
+    transform: translate3d(0, 3px, 0) rotate(1.6deg) scale(0.992);
+  }
+  60% {
+    transform: translate3d(0, -1px, 0) rotate(-0.8deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.tagShadow {
+  filter: drop-shadow(0 1px 1px rgba(18, 23, 25, 0.22)) drop-shadow(0 10px 12px rgba(18, 23, 25, 0.18));
+}
+:global([data-theme='dark']) .tagShadow {
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6)) drop-shadow(0 12px 14px rgba(0, 0, 0, 0.55));
+}
+
+.tag {
+  --rb-paper: #f8f9f7;
+  --rb-paper-ink: #121719;
+  --rb-paper-ink-2: #434d53;
+  --rb-paper-ink-3: #56616a;
+  --rb-stamp: #b80f2c;
+  --rb-ring: #c4122f;
+  position: relative;
+  padding: 2.35rem 1.15rem 0;
+  color: var(--rb-paper-ink);
+  background-color: var(--rb-paper);
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.025));
+  clip-path: polygon(20px 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%, 0 20px);
+}
+:global([data-theme='dark']) .tag {
+  /* Card stock under bench light: kept pale, dimmed so it does not glare. */
+  --rb-paper: #cfd6d6;
+  --rb-paper-ink: #0f1416;
+  --rb-paper-ink-2: #36424a;
+  --rb-paper-ink-3: #45525a;
+  --rb-stamp: #a50d27;
+  --rb-ring: #a50d27;
+}
+.paperInk2 {
+  color: var(--rb-paper-ink-2);
+}
+.paperInk3 {
+  color: var(--rb-paper-ink-3);
+}
+
+/* Eyelet with a reinforcement ring. The hole shows the board behind. */
+.eyelet {
+  position: absolute;
+  left: 50%;
+  top: 0.62rem;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  border-radius: 999px;
+  background: var(--rb-board);
+  border: 4px solid var(--rb-ring);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.perf {
+  margin-inline: -1.15rem;
+  border-top: 1.5px dashed rgba(18, 23, 25, 0.28);
+}
+
+.stub {
+  position: relative;
+  min-height: 3.1rem;
+  display: flex;
+  align-items: center;
+}
+
+.stamp {
+  position: absolute;
+  right: 0.2rem;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.18rem 0.5rem 0.16rem;
+  margin-top: -1.05rem;
+  color: var(--rb-stamp);
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 2px var(--rb-paper), inset 0 0 0 3px currentColor;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  line-height: 1.05;
+  text-transform: uppercase;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  transform: translate3d(var(--dx, 0), var(--dy, 0), 0) rotate(var(--r, -8deg));
+  /* Uneven ink: a mask with a couple of lighter patches. */
+  -webkit-mask-image: radial-gradient(circle at 20% 30%, rgba(0, 0, 0, 0.72), #000 40%),
+    radial-gradient(circle at 85% 80%, rgba(0, 0, 0, 0.8), #000 35%);
+  -webkit-mask-composite: source-in;
+  mask-image: radial-gradient(circle at 20% 30%, rgba(0, 0, 0, 0.72), #000 40%),
+    radial-gradient(circle at 85% 80%, rgba(0, 0, 0, 0.8), #000 35%);
+  mask-composite: intersect;
+}
+.stamp[data-old='true'] {
+  opacity: 0.22;
+}
+.stampBig {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+.stampSmall {
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html.js) .stamp[data-pending='true'] {
+    opacity: 0;
+  }
+  .stamp[data-land='true'] {
+    animation: rb-thunk 380ms cubic-bezier(0.3, 0.7, 0.35, 1) var(--d, 0ms) both;
+  }
+}
+@keyframes rb-thunk {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--dx, 0), calc(var(--dy, 0px) - 10px), 0) rotate(calc(var(--r, -8deg) - 6deg)) scale(1.9);
+  }
+  45% {
+    opacity: 1;
+    transform: translate3d(var(--dx, 0), var(--dy, 0), 0) rotate(var(--r, -8deg)) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(var(--dx, 0), var(--dy, 0), 0) rotate(var(--r, -8deg)) scale(1);
+  }
+}
+
+/* The whole tag is the stamp button; the outline sits around the card. */
+.hit {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  cursor: pointer;
+  border-radius: 4px;
+  -webkit-tap-highlight-color: transparent;
+}
+.hit:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 4px;
+}

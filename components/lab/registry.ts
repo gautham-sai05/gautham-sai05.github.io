@@ -15,9 +15,7 @@ import type { LabBay } from '@/content/lab';
  * themes work, pause when off screen, and respect prefers-reduced-motion.
  */
 export const labWidgets: Partial<Record<LabBay['id'], ComponentType>> = {
-  // 'can-attack-sim': dynamic(() => import('./widgets/CanAttackSim'), { ssr: false }),
-  // 'power-analysis': dynamic(() => import('./widgets/PowerAnalysis'), { ssr: false }),
+  'can-attack-sim': dynamic(() => import('./widgets/CanAttackSim'), { ssr: false }),
+  'power-analysis': dynamic(() => import('./widgets/PowerAnalysis'), { ssr: false }),
 };
 
-// Keep the import used until the first widget is registered.
-void dynamic;

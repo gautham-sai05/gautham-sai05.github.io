@@ -36,9 +36,19 @@ module.exports = {
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
         mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
       },
+      fontSize: {
+        label: ['var(--text-label)', { lineHeight: '1.4' }],
+        meta: ['var(--text-meta)', { lineHeight: '1.45' }],
+        small: ['var(--text-small)', { lineHeight: '1.5' }],
+        body: ['var(--text-body)', { lineHeight: '1.6' }],
+        lede: ['var(--text-lede)', { lineHeight: '1.4' }],
+        h3: ['var(--text-h3)', { lineHeight: '1.15' }],
+        h2: ['var(--text-h2)', { lineHeight: '1.02' }],
+        h1: ['var(--text-h1)', { lineHeight: '0.95' }],
+      },
       maxWidth: {
         page: '1360px',
-        measure: '64ch',
+        measure: 'var(--measure)',
       },
       transitionTimingFunction: {
         out: 'cubic-bezier(0.22, 1, 0.36, 1)',

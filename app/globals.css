@@ -76,6 +76,19 @@
   --scope-grid: #172126;
 }
 
+:root {
+  /* Type scale: fluid between 360px and 1920px viewports. */
+  --text-label: 0.75rem; /* 12px floor for incidental mono labels */
+  --text-meta: 0.8125rem; /* 13px readouts a reader needs */
+  --text-small: clamp(0.875rem, 0.86rem + 0.08vw, 0.9375rem);
+  --text-body: clamp(1rem, 0.98rem + 0.1vw, 1.0625rem);
+  --text-lede: clamp(1.125rem, 1.05rem + 0.36vw, 1.375rem);
+  --text-h3: clamp(1.3125rem, 1.17rem + 0.64vw, 1.75rem);
+  --text-h2: clamp(1.75rem, 1.46rem + 1.28vw, 2.625rem);
+  --text-h1: clamp(2.375rem, 1.78rem + 2.56vw, 4.75rem);
+  --measure: 66ch;
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
@@ -90,8 +103,8 @@
     background: var(--bg);
     color: var(--ink);
     font-family: var(--font-sans), system-ui, sans-serif;
-    font-size: 1.0625rem;
-    line-height: 1.55;
+    font-size: var(--text-body);
+    line-height: 1.6;
     font-variation-settings: 'wdth' 100;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -142,15 +155,27 @@
     }
   }
 
-  /* Display type: Archivo pushed wide and heavy. */
+  /* Display type: Archivo pushed wide and heavy. Reserved for the one
+     hero line per page; everything else uses the calmer .wide cut. */
   .display {
     font-variation-settings: 'wdth' 125;
     font-weight: 800;
     letter-spacing: -0.035em;
-    line-height: 0.88;
+    line-height: 0.9;
+    overflow-wrap: break-word;
   }
+  /* Section, project and sub-head titles: a touch extended, not shouting. */
   .wide {
-    font-variation-settings: 'wdth' 118;
+    font-variation-settings: 'wdth' 106;
+    letter-spacing: -0.012em;
+  }
+  /* Light-on-dark heavy type blooms; take a little weight off. */
+  [data-theme='dark'] .display {
+    font-weight: 740;
+  }
+  [data-theme='dark'] .wide.font-bold,
+  [data-theme='dark'] .wide.font-extrabold {
+    font-weight: 640;
   }
   .narrow {
     font-variation-settings: 'wdth' 82;
@@ -161,7 +186,10 @@
     font-feature-settings: 'zero' 1;
     letter-spacing: 0;
   }
-  .tnum {
+  .tnum,
+  td,
+  th,
+  dd {
     font-variant-numeric: tabular-nums;
   }
 
@@ -226,6 +254,22 @@
   92% {
     opacity: 0.25;
   }
+}
+
+/* Legibility floor for small labels: no text below 12px. Raises the
+   arbitrary sub-12px sizes used across components without touching them.
+   The 0.58/0.6rem byte cells inside the hero instrument are left as is. */
+.text-\[0\.62rem\],
+.text-\[0\.65rem\],
+.text-\[0\.68rem\],
+.text-\[0\.7rem\],
+.text-\[0\.72rem\] {
+  font-size: var(--text-label);
+}
+.text-\[0\.75rem\],
+.text-\[0\.78rem\],
+.text-\[0\.8rem\] {
+  font-size: var(--text-meta);
 }
 
 /* =====================================================================
@@ -488,3 +532,197 @@
     transform: translate3d(-8px, 0, 0);
   }
 }
+
+/* scroll system: start */
+/* Reveal choreography. Only JS sets data-sr="armed" (components/scroll/reveal.ts),
+   never on content that is already on screen, and never under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-sr] {
+    --sr-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --sr-t: calc(var(--sr-delay, 0ms) + var(--sr-d, 0ms));
+  }
+  [data-sr='armed'],
+  [data-sr='in'] {
+    transition:
+      opacity 420ms var(--sr-ease) var(--sr-t),
+      translate 520ms var(--sr-ease) var(--sr-t),
+      rotate 600ms var(--sr-ease) var(--sr-t),
+      clip-path 560ms var(--sr-ease) var(--sr-t);
+  }
+  [data-sr='armed'][data-sr-kind='text'],
+  [data-sr='armed'][data-sr-kind='lift'] {
+    opacity: 0;
+    translate: 0 16px;
+  }
+  /* Figures lift and settle from a slight tilt back. */
+  :has(> [data-sr='armed'][data-sr-kind='rise']),
+  :has(> [data-sr='in'][data-sr-kind='rise']) {
+    perspective: 1200px;
+  }
+  [data-sr-kind='rise'] {
+    transform-origin: 50% 100%;
+  }
+  [data-sr='armed'][data-sr-kind='rise'] {
+    opacity: 0;
+    translate: 0 28px;
+    rotate: x 9deg;
+  }
+  /* Instrument panels slide out of their slot: a line, then the full face. */
+  [data-sr='armed'][data-sr-kind='panel'] {
+    clip-path: inset(0 0 calc(100% - 2px) 0);
+    translate: 0 14px;
+  }
+  [data-sr='in'][data-sr-kind='panel'] {
+    clip-path: inset(0 0 0 0);
+  }
+
+  /* Rows inside a revealed block tick in one after another. */
+  [data-sr] [data-sr-row] {
+    transition:
+      opacity 260ms ease-out calc(var(--sr-t) + 120ms + var(--i, 0) * 45ms),
+      translate 320ms var(--sr-ease) calc(var(--sr-t) + 120ms + var(--i, 0) * 45ms);
+  }
+  [data-sr='armed'] [data-sr-row] {
+    opacity: 0;
+    translate: -10px 0;
+  }
+  /* Headings wipe in from a mask, left to right. */
+  [data-sr='armed'] [data-sr-wipe],
+  [data-sr='in'] [data-sr-wipe] {
+    clip-path: inset(-20% -6% -25% -2%);
+    transition: clip-path 520ms var(--sr-ease) calc(var(--sr-t) + 60ms);
+  }
+  [data-sr='armed'] [data-sr-wipe] {
+    clip-path: inset(-20% 100% -25% -2%);
+  }
+
+  /* Section header: the rule draws across, the number ticks, the title rises out of its line. */
+  [data-sr-kind='head'] [data-sr-sweep] {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -1px;
+    height: 1px;
+    background: var(--ink);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+  }
+  [data-sr='in'][data-sr-kind='head'] [data-sr-sweep] {
+    animation: sr-sweep 700ms var(--sr-ease) var(--sr-t) both;
+  }
+  [data-sr-kind='head'] h2 {
+    clip-path: inset(-10% -10% -20% -10%);
+  }
+  [data-sr-kind='head'] [data-sr-title],
+  [data-sr-kind='head'] .tick-rule > p,
+  [data-sr-kind='head'] .tick-rule::before {
+    transition:
+      opacity 360ms ease-out,
+      translate 560ms var(--sr-ease),
+      transform 480ms var(--sr-ease);
+    transition-delay: calc(var(--sr-t) + 140ms);
+  }
+  [data-sr='armed'][data-sr-kind='head'] [data-sr-title] {
+    translate: 0 105%;
+  }
+  [data-sr='armed'][data-sr-kind='head'] .tick-rule > p {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  [data-sr='armed'][data-sr-kind='head'] .tick-rule::before {
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+}
+@keyframes sr-sweep {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  70% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+/* Reading progress: a trace on the header's lower edge, with section ticks. */
+.sr-progress {
+  position: fixed;
+  inset: 63px 0 auto 0;
+  height: 2px;
+  z-index: 41;
+  pointer-events: none;
+  transition: opacity 240ms ease;
+}
+.sr-progress[data-top] {
+  opacity: 0;
+}
+.sr-progress-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--signal);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--prog, 0));
+}
+.sr-progress-tick {
+  position: absolute;
+  top: -2px;
+  width: 1px;
+  height: 6px;
+  background: var(--rule-strong);
+}
+.sr-progress-tick[data-on] {
+  background: var(--signal);
+}
+.sr-progress-label {
+  position: absolute;
+  right: clamp(1rem, 4vw, 3rem);
+  top: 6px;
+  padding: 2px 6px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--bg-2);
+  color: var(--ink-2);
+  font-size: 0.62rem;
+  white-space: nowrap;
+}
+@media (max-width: 767px) {
+  .sr-progress-label {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sr-progress-label {
+    animation: sr-label 320ms var(--sr-ease, ease-out) both;
+  }
+}
+@keyframes sr-label {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+/* Marquee: carrier tape with sprocket holes and a pocket per part. */
+.sr-tape {
+  background-color: var(--bg-2);
+  background-image: radial-gradient(circle, var(--bg) 2.4px, var(--rule-strong) 2.8px, transparent 3.2px);
+  background-size: 22px 12px;
+  background-repeat: repeat-x;
+  background-position: 0 3px;
+  border-block: 1px solid var(--rule-strong);
+  padding: 16px 0 8px;
+  color: var(--ink);
+}
+.sr-pocket {
+  margin-inline: 6px;
+  padding: 5px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--bg-3);
+}
+/* scroll system: end */

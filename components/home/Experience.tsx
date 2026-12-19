@@ -2,6 +2,7 @@ import { experience } from '@/content/site';
 import { Section } from '@/components/ui/Section';
 import { Reveal } from '@/components/ui/Reveal';
 import { Icon } from '@/components/ui/Icon';
+import { ProjectImage } from '@/components/ui/ProjectImage';
 
 export function Experience() {
   return (
@@ -36,6 +37,12 @@ export function Experience() {
                 ))}
               </ul>
             </div>
+            {r.photo ? (
+              <ProjectImage
+                className="mt-6 md:ml-auto md:w-[min(100%,36rem)]"
+                img={{ ...r.photo, kind: 'real', label: 'Photo' }}
+              />
+            ) : null}
             {/* the bus: what this role puts on the wire */}
             <div className="relative mt-6 overflow-hidden rounded-[4px] border border-rule bg-bg-3 py-2" aria-hidden="true">
               <div className="ticker flex w-max gap-3 group-hover:[animation-play-state:paused]">

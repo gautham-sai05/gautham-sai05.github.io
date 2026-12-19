@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { CopyButton } from './CopyButton';
 import { BusMonitor } from './BusMonitor';
+import { PartsTray } from './parts/PartsTray';
 
 export function Contact() {
   return (
@@ -12,9 +13,11 @@ export function Contact() {
         <div>
           <a
             href={`mailto:${site.email}`}
-            className="wide group block break-all text-[clamp(1.6rem,4.6vw,3.6rem)] font-[800] leading-[1] tracking-[-0.03em] transition-colors hover:text-signal"
+            className="wide group block text-[clamp(1.2rem,5.4vw,2.6rem)] font-[800] leading-[1.05] tracking-[-0.03em] transition-colors hover:text-signal lg:text-[clamp(1.6rem,2.7vw,2.6rem)]"
           >
-            {site.email}
+            <span className="whitespace-nowrap">{site.email.split('@')[0]}</span>
+            <wbr />
+            <span className="whitespace-nowrap">@{site.email.split('@')[1]}</span>
           </a>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Button href={`mailto:${site.email}`} magnetic icon={<Icon name="mail" />}>
@@ -48,6 +51,7 @@ export function Contact() {
         </div>
         <BusMonitor />
       </div>
+      <PartsTray />
     </Section>
   );
 }

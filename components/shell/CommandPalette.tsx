@@ -6,6 +6,7 @@ import { sections, site } from '@/content/site';
 import { projects } from '@/content/projects';
 import { Icon } from '@/components/ui/Icon';
 import { cn } from '@/lib/cn';
+import { canLightsOff } from '@/components/fun/LightsOff';
 
 type Item = {
   id: string;
@@ -66,6 +67,18 @@ export function CommandPalette() {
       },
       { id: 'd-resume', group: 'Do', label: 'Download résumé', hint: 'PDF', keywords: 'resume cv', run: () => { close(); window.open(site.resume, '_blank'); } },
       { id: 'd-theme', group: 'Do', label: 'Toggle dark / light', keywords: 'theme mode', run: () => { close(); window.dispatchEvent(new CustomEvent('theme:toggle')); } },
+      {
+        id: 'd-lights',
+        group: 'Do',
+        label: 'Lights off / on',
+        hint: 'esc to restore',
+        keywords: 'dark torch spotlight lamp',
+        run: () => {
+          if (!document.documentElement.dataset.lights && !canLightsOff()) return 'Lights off needs a mouse, and motion turned on.';
+          close();
+          window.dispatchEvent(new CustomEvent('lights:toggle'));
+        },
+      },
       {
         id: 'd-rerun',
         group: 'Do',

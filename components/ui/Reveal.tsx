@@ -1,29 +1,14 @@
 'use client';
 
 import { createElement, useEffect, useRef, type ElementType, type ReactNode, type CSSProperties } from 'react';
+import { arm } from '@/components/scroll/reveal';
 
 /**
- * Reveals its child when it enters the viewport. Content is visible without JS
- * and under prefers-reduced-motion (the hidden state only applies to html.js
- * with motion allowed, see globals.css).
+ * Reveals its child when it enters the viewport, with a motion chosen from its
+ * content (figures rise and settle, text fades up, its table rows tick in one
+ * after another, its headings wipe in). Content is visible without JS and under
+ * prefers-reduced-motion: only JS arms the hidden state (components/scroll/reveal.ts).
  */
-let observer: IntersectionObserver | null = null;
-function getObserver() {
-  if (observer || typeof window === 'undefined') return observer;
-  observer = new IntersectionObserver(
-    (entries) => {
-      for (const e of entries) {
-        if (e.isIntersecting) {
-          (e.target as HTMLElement).dataset.shown = 'true';
-          observer?.unobserve(e.target);
-        }
-      }
-    },
-    { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
-  );
-  return observer;
-}
-
 type Props = {
   as?: ElementType;
   delay?: number;
@@ -37,22 +22,11 @@ export function Reveal({ as = 'div', delay = 0, className, style, children, ...r
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = ref.current;
-    const io = getObserver();
-    if (!el || !io) return;
-    io.observe(el);
-    return () => io.unobserve(el);
+    if (!el) return;
+    return arm(el, 'auto', delay);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  return createElement(
-    as,
-    {
-      ref,
-      'data-reveal': '',
-      className,
-      style: { ...style, ['--reveal-delay' as string]: `${delay}ms` },
-      ...rest,
-    },
-    children,
-  );
+  return createElement(as, { ref, 'data-rv': '', className, style, ...rest }, children);
 }
 
 /** Fires a callback once when the element is on screen. Shared helper for counters and figures. */

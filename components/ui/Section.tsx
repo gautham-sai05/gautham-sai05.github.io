@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { SectionMotion } from '@/components/scroll/SectionMotion';
 
 type Props = {
   id: string;
@@ -21,8 +22,11 @@ export function Section({ id, n, title, note, hint, children, className, wide }:
     <section id={id} aria-labelledby={`${id}-title`} className={cn('relative py-20 md:py-28', className)}>
       <div className={cn('shell', !wide && 'sheet')}>
         <SectionHeader id={id} n={n} title={title} note={note} hint={hint} sticky={!wide} />
-        <div className="min-w-0">{children}</div>
+        <div className="min-w-0" data-sr-stage="">
+          {children}
+        </div>
       </div>
+      <SectionMotion />
     </section>
   );
 }
@@ -43,13 +47,16 @@ export function SectionHeader({
   sticky?: boolean;
 }) {
   return (
-    <header className={cn('self-start', sticky && 'lg:sticky lg:top-24', !sticky && 'mb-10')}>
+    <header data-sr-head="" className={cn('self-start', sticky && 'lg:sticky lg:top-24', !sticky && 'mb-10')}>
       <div className="tick-rule pt-4">
+        <span data-sr-sweep="" aria-hidden="true" />
         <p className="mono text-xs tnum text-signal" aria-hidden="true">
           {n}
         </p>
         <h2 id={`${id}-title`} className="mt-2 text-[2rem] font-[750] leading-[0.95] tracking-[-0.02em] [font-variation-settings:'wdth'_108] md:text-[2.35rem]">
-          {title}
+          <span data-sr-title="" className="block">
+            {title}
+          </span>
         </h2>
         {note ? <p className="mt-3 max-w-[34ch] text-[0.95rem] leading-snug text-ink-2">{note}</p> : null}
         {hint ? (

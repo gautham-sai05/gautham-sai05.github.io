@@ -1,12 +1,18 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 let first = true;
 
 /** Plays a short settle on client-side route changes, not on first load. */
 export default function Template({ children }: { children: ReactNode }) {
-  const cls = first ? '' : 'route-enter';
-  first = false;
-  return <div className={cls}>{children}</div>;
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (first) {
+      first = false;
+      return;
+    }
+    ref.current?.classList.add('route-enter');
+  }, []);
+  return <div ref={ref}>{children}</div>;
 }

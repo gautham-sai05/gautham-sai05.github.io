@@ -11,11 +11,13 @@ import { cn } from '@/lib/cn';
 export function PathTimeline({ items }: { items: Milestone[] }) {
   const wrap = useRef<HTMLOListElement>(null);
   const fill = useRef<HTMLSpanElement>(null);
+  const rail = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const el = wrap.current;
     const line = fill.current;
-    if (!el || !line) return;
+    const track = rail.current;
+    if (!el || !line || !track) return;
     const rows = Array.from(el.querySelectorAll<HTMLElement>('[data-row]'));
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) {
@@ -25,13 +27,23 @@ export function PathTimeline({ items }: { items: Milestone[] }) {
     }
     let raf = 0;
     let visible = false;
+    const dots = rows.map((r) => r.querySelector<HTMLElement>('[data-dot]'));
+    const centre = (i: number, top: number) => {
+      const d = dots[i];
+      return d ? d.getBoundingClientRect().top + d.offsetHeight / 2 - top : 0;
+    };
     const update = () => {
       raf = 0;
       const r = el.getBoundingClientRect();
+      const first = centre(0, r.top);
+      const last = centre(rows.length - 1, r.top);
+      const span = Math.max(1, last - first);
       const reach = window.innerHeight * 0.62 - r.top;
-      const p = Math.max(0, Math.min(1, reach / r.height));
+      const p = Math.max(0, Math.min(1, (reach - first) / span));
+      track.style.top = line.style.top = `${first}px`;
+      track.style.height = line.style.height = `${span}px`;
       line.style.transform = `scaleY(${p})`;
-      for (const row of rows) row.dataset.on = String(row.offsetTop + 12 <= reach);
+      rows.forEach((row, i) => (row.dataset.on = String(centre(i, r.top) <= first + p * span + 0.5)));
     };
     const queue = () => {
       if (visible && !raf) raf = requestAnimationFrame(update);
@@ -54,11 +66,11 @@ export function PathTimeline({ items }: { items: Milestone[] }) {
 
   return (
     <ol ref={wrap} className="relative" aria-label="Path so far">
-      <span aria-hidden="true" className="absolute bottom-3 left-[4.6rem] top-3 w-px bg-rule" />
+      <span ref={rail} aria-hidden="true" className="absolute bottom-3 left-[calc(4.95rem-0.5px)] top-3 w-px bg-rule" />
       <span
         ref={fill}
         aria-hidden="true"
-        className="absolute bottom-3 left-[4.6rem] top-3 w-[2px] -translate-x-[0.5px] origin-top bg-signal"
+        className="absolute bottom-3 left-[calc(4.95rem-1px)] top-3 w-[2px] origin-top bg-signal"
         style={{ transform: 'scaleY(1)' }}
       />
       {items.map((m, i) => {
@@ -67,6 +79,7 @@ export function PathTimeline({ items }: { items: Milestone[] }) {
             <span className="mono tnum w-[3.6rem] shrink-0 pt-[0.2rem] text-right text-[0.7rem] text-ink-3">{m.when}</span>
             <span
               aria-hidden="true"
+              data-dot=""
               className={cn(
                 'relative z-10 mt-[0.35rem] h-[0.7rem] w-[0.7rem] shrink-0 rounded-full border-2 border-rule-strong bg-bg transition-[background-color,border-color,box-shadow] duration-300',
                 'group-data-[on=true]/row:border-signal group-data-[on=true]/row:bg-signal group-data-[on=true]/row:shadow-[0_0_0_4px_var(--signal-soft)]',

@@ -9,21 +9,26 @@ import { Icon } from '@/components/ui/Icon';
 import { ProjectFigure } from '@/components/figures/Figures';
 import { FigurePlayer } from '@/components/figures/FigurePlayer';
 import { Bench } from './Bench';
+import { ProjectImage } from '@/components/ui/ProjectImage';
 
 export function Work() {
   return (
-    <Section id="work" n="2" title="Selected work" note="Five builds. Each drawing runs; hover the CAN one to start a flood." hint="Hover a drawing to tilt it">
+    <Section id="work" n="2" title="Selected work" note="Five builds. Photos where they exist, renders where they do not. Each build page has a working drawing too." hint="Hover a drawing to tilt it">
       <ol className="space-y-16 md:space-y-24">
         {projects.map((p, i) => (
           <li key={p.slug} className="group grid gap-6 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-10">
             <Reveal>
               <Link href={`/projects/${p.slug}/`} tabIndex={-1} aria-hidden="true" className="block">
                 <Tilt max={6}>
-                  <Figure n={`2.${i + 1}`} caption={p.kind} kind="illustration" plateClassName="aspect-[8/5]">
-                    <FigurePlayer className="h-full w-full p-2">
-                      <ProjectFigure id={p.figure} />
-                    </FigurePlayer>
-                  </Figure>
+                  {p.cover ? (
+                    <ProjectImage img={p.cover} n={`2.${i + 1}`} fit="cover-box" noLink />
+                  ) : (
+                    <Figure n={`2.${i + 1}`} caption={p.kind} kind="illustration" plateClassName="aspect-[8/5]">
+                      <FigurePlayer className="h-full w-full p-2">
+                        <ProjectFigure id={p.figure} />
+                      </FigurePlayer>
+                    </Figure>
+                  )}
                 </Tilt>
               </Link>
             </Reveal>

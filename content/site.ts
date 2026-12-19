@@ -80,13 +80,13 @@ export type Milestone = {
 export const milestones: Milestone[] = [
   { year: 2023, when: '2021–23', title: 'Higher secondary', detail: 'Sacred Heart HSS, Dwaraka', kind: 'study' },
   { year: 2024, when: '2024', title: 'B.Tech ECE starts', detail: 'Amrita Vishwa Vidyapeetham, Amritapuri', kind: 'study' },
-  { year: 2025, when: '2025', title: 'Hardware Team Lead, Team bi0s', detail: 'Embedded and automotive security', kind: 'role' },
   { year: 2025, when: '2025', title: 'Two hackathon wins', detail: 'TWIST Hack 2025, IGNITE 2025 Ideathon', kind: 'award' },
+  { year: 2025, when: '2025', title: 'Hardware Team Lead, Team bi0s', detail: 'Embedded and automotive security', kind: 'role' },
   { year: 2026, when: '2026', title: 'IEEE paper', detail: 'Smart anti-tremor glove, IDCIoT 2026', kind: 'paper', href: 'https://doi.org/10.1109/IDCIOT67589.2026.11455655' },
-  { year: 2026, when: '2026', title: 'Black Hat India Arsenal', detail: 'Presented CompatrIoT', kind: 'talk' },
-  { year: 2026, when: '2026', title: 'Co-founded The Wired Village', detail: 'Volunteer hardware hacking village', kind: 'role', href: 'https://thewiredvillage.com' },
   { year: 2026, when: '2026', title: 'Vanguard badge ships', detail: 'Hardware CTF badge for INCTF 2026', kind: 'build' },
   { year: 2026, when: 'Sep 2026', title: 'IndiaFOSS talk', detail: 'AES keys out of embedded devices', kind: 'talk', href: 'https://fossunited.org/c/indiafoss/2026/cfp/erphckugi7' },
+  { year: 2026, when: '2026', title: 'Black Hat India Arsenal', detail: 'Presented CompatrIoT', kind: 'talk' },
+  { year: 2026, when: '2026', title: 'Co-founded The Wired Village', detail: 'Volunteer hardware hacking village', kind: 'role', href: 'https://thewiredvillage.com' },
   { year: 2027, when: 'Mar 2027', title: 'Black Hat Asia Arsenal', detail: 'Selected. Singapore.', kind: 'talk', upcoming: true },
 ];
 
@@ -163,6 +163,7 @@ export type Role = {
   /** Short tags that cycle in the live ticker. */
   ships: string[];
   href?: string;
+  photo?: { src: string; alt: string; width: number; height: number; caption: string; credit: string; creditHref: string };
 };
 
 export const experience: Role[] = [
@@ -190,6 +191,15 @@ export const experience: Role[] = [
     ],
     ships: ['badges', 'training kits', 'Arsenal Lab', 'CompatrIoT'],
     href: 'https://thewiredvillage.com',
+    photo: {
+      src: '/images/wired-village/code-blue-2026.webp',
+      alt: 'A full room of players at laptops with badges and boards on the tables, at CODE BLUE 2026',
+      width: 1400,
+      height: 1091,
+      caption: 'Players working on badges at CODE BLUE 2026.',
+      credit: 'Photo: The Wired Village',
+      creditHref: 'https://thewiredvillage.com',
+    },
   },
 ];
 
@@ -304,16 +314,33 @@ export const ncFlag = 'flag{n0_c0nn3ct_but_y0u_pr0b3d_1t}';
 
 /* ------------------------------------------------------------ recognition */
 
-export const achievements = [
-  { place: '2nd runner-up', event: 'Caterpillar Tech Challenge 2026, national finals', note: 'LSTM-based adaptive PI controller in MATLAB/Simulink' },
-  { place: '1st place', event: 'TWIST Hack 2025, FOSS Fest' },
-  { place: '1st prize', event: 'IGNITE 2025 Ideathon, Amrita Vishwa Vidyapeetham' },
+export type Achievement = {
+  place: string;
+  event: string;
+  year: string;
+  /** Round or host, one short line. */
+  at: string;
+  note?: string;
+};
+
+export const achievements: Achievement[] = [
+  {
+    place: '2nd runner-up',
+    event: 'Caterpillar Tech Challenge',
+    year: '2026',
+    at: 'National finals',
+    note: 'Contributed to an LSTM-based adaptive PI controller in MATLAB/Simulink.',
+  },
+  { place: '1st place', event: 'TWIST Hack', year: '2025', at: 'FOSS Fest' },
+  { place: '1st prize', event: 'IGNITE Ideathon', year: '2025', at: 'Amrita Vishwa Vidyapeetham' },
 ];
 
-export const certifications = [
-  { name: 'ISEA–ISAP 2026', issuer: 'Security & Privacy Conference, IIT Madras' },
-  { name: 'Embedded Systems with STM32', issuer: 'Anokha 2024' },
-  { name: 'Semiconductor Workshop', issuer: 'Vidyut 2025' },
+export type Certification = { name: string; issuer: string; year: string };
+
+export const certifications: Certification[] = [
+  { name: 'ISEA–ISAP', issuer: 'Security & Privacy Conference, IIT Madras', year: '2026' },
+  { name: 'Embedded Systems with STM32', issuer: 'Anokha', year: '2024' },
+  { name: 'Semiconductor Workshop', issuer: 'Vidyut', year: '2025' },
 ];
 
 /* ------------------------------------------------------------------ bench */
