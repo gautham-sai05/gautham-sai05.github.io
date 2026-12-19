@@ -116,6 +116,7 @@ export const talks: Talk[] = [
     title: 'CompatrIoT: A Multi-Domain Cyber-Physical Security Range',
     blurb: 'Hands-on platform for embedded, firmware, automotive, network and wireless security.',
     status: 'upcoming',
+    href: 'https://blackhat.com/asia/arsenal/schedule/#compatriot--a-multi-domain-cyber-physical-security-range-59039',
     band: 'signal',
   },
   {
@@ -126,6 +127,7 @@ export const talks: Talk[] = [
     title: 'CompatrIoT',
     blurb: 'Hands-on hardware, firmware and wireless security, shown alongside SYSRUPT (Portable OT Cyber Range).',
     status: 'delivered',
+    href: 'https://www.blackhat-india.com/arsenal-schedule#sysrupt-portable-ot-cyber-range-60032',
     band: 'ink',
   },
   {
