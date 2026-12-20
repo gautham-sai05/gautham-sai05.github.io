@@ -1,61 +1,40 @@
-import { achievements, certifications, type Achievement } from '@/content/site';
+import { achievements, certifications } from '@/content/site';
 import { Section } from '@/components/ui/Section';
-import { cn } from '@/lib/cn';
-import { Plate } from './recognition/Plate';
-import { TagRail } from './recognition/TagRail';
-import s from './recognition/recognition.module.css';
-
-function PlateFace({ a, lead }: { a: Achievement; lead?: boolean }) {
-  return (
-    <div className={s.engraved}>
-      <p className={cn('mono flex items-center justify-between gap-4 text-[0.68rem] uppercase tracking-[0.14em]', s.ink2)}>
-        <span>Result</span>
-        <span className="tnum">{a.year}</span>
-      </p>
-      <div className={cn(lead && 'md:grid md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:items-end md:gap-10')}>
-        <div>
-          <h4 className={cn('wide mt-3 font-[800] leading-[0.95] tracking-[-0.02em]', s.fill, lead ? 'text-[clamp(1.9rem,4.4vw,2.9rem)]' : 'text-[clamp(1.6rem,3vw,2rem)]')}>
-            {a.place}
-          </h4>
-          <p className={cn('mt-3 font-[650] leading-tight', lead ? 'text-[1.2rem]' : 'text-[1.05rem]')}>{a.event}</p>
-          <p className={cn('mt-1 text-[0.9rem] leading-snug', s.ink2)}>{a.at}</p>
-        </div>
-        {a.note ? (
-          <div className="mt-5 md:mt-0">
-            <div className={cn(s.cut, 'mb-3')} aria-hidden="true" />
-            <p className={cn('mono text-[0.68rem] uppercase tracking-[0.14em]', s.ink2)}>Work</p>
-            <p className="mt-1.5 max-w-[38ch] text-[0.95rem] leading-snug">{a.note}</p>
-          </div>
-        ) : null}
-      </div>
-    </div>
-  );
-}
 
 export function Recognition() {
-  const [lead, ...rest] = achievements;
   return (
-    <Section id="recognition" n="7" title="Recognition" note="Competition results and certificates." hint="Tilt a plate, stamp a tag">
-      <div className={s.board}>
-        <h3 className={s.tape}>Competitions</h3>
-        <ul className="mt-5 grid gap-5 md:grid-cols-2">
-          <li className="md:col-span-2">
-            <Plate max={3.5}>
-              <PlateFace a={lead} lead />
-            </Plate>
-          </li>
-          {rest.map((a, i) => (
-            <li key={a.event}>
-              <Plate delay={160 + i * 140}>
-                <PlateFace a={a} />
-              </Plate>
-            </li>
-          ))}
-        </ul>
-
-        <h3 className={cn(s.tape, 'mt-10 md:mt-12')}>Certificates</h3>
-        <div className="mt-3">
-          <TagRail items={certifications} />
+    <Section id="recognition" n="7" title="Recognition" note="Competition results and certificates.">
+      <div className="grid gap-12 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-16">
+        <div>
+          <h3 className="sub-head">Competitions</h3>
+          <ul className="border-t border-rule-strong">
+            {achievements.map((a) => (
+              <li key={a.event} className="draw-row grid gap-x-6 gap-y-1 border-b border-rule py-5 sm:grid-cols-[4rem_minmax(0,1fr)]">
+                <span className="mono pt-1 text-[0.75rem] text-ink-3">{a.year}</span>
+                <div>
+                  <p className="h3-title">{a.place}</p>
+                  <p className="mt-2 text-[1.0625rem] font-semibold">
+                    {a.event} <span className="font-normal text-ink-2">· {a.at}</span>
+                  </p>
+                  {a.note ? <p className="mt-1 max-w-[52ch] text-[0.9375rem] leading-snug text-ink-2">{a.note}</p> : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3 className="sub-head">Certificates</h3>
+          <ul className="border-t border-rule-strong">
+            {certifications.map((c) => (
+              <li key={c.name} className="draw-row grid grid-cols-[4rem_minmax(0,1fr)] gap-x-6 border-b border-rule py-4">
+                <span className="mono pt-0.5 text-[0.75rem] text-ink-3">{c.year}</span>
+                <div>
+                  <p className="text-[1.0625rem] font-semibold">{c.name}</p>
+                  <p className="text-[0.9375rem] text-ink-2">{c.issuer}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </Section>

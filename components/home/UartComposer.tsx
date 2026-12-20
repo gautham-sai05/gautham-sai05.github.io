@@ -52,11 +52,11 @@ export function UartComposer() {
 
   return (
     <div className="uart">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-white/10 px-4 py-2.5 md:px-5">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-rule px-4 py-2.5 md:px-5">
         <span className="led" data-on="true" data-blink="true" style={{ background: 'var(--ch-uart)' }} aria-hidden="true" />
-        <span className="mono text-[0.75rem] text-white">TX</span>
-        <span className="mono text-[0.75rem] text-[var(--scope-ink-2)]">UART 8N1, LSB first</span>
-        <span className="mono ml-auto text-[0.75rem] text-[var(--scope-ink-2)] tnum">
+        <span className="mono text-[0.75rem] text-ink">TX</span>
+        <span className="mono text-[0.75rem] text-ink-3">UART 8N1, LSB first</span>
+        <span className="mono ml-auto text-[0.75rem] text-ink-3 tnum">
           {chars.length} {chars.length === 1 ? 'byte' : 'bytes'}
         </span>
       </div>
@@ -80,14 +80,14 @@ export function UartComposer() {
       </div>
 
       <form
-        className="flex flex-col gap-3 border-t border-white/10 p-3 sm:flex-row sm:items-center md:p-4"
+        className="flex flex-col gap-3 border-t border-rule p-3 sm:flex-row sm:items-center md:p-4"
         onSubmit={(e) => {
           e.preventDefault();
           window.location.href = mail;
         }}
       >
-        <label className="flex min-h-11 flex-1 items-center gap-3 rounded-[6px] border border-white/15 bg-black/30 px-3 focus-within:border-[var(--ch-uart)]">
-          <span className="mono text-[0.8rem] text-[var(--ch-uart)]" aria-hidden="true">
+        <label className="flex min-h-11 flex-1 items-center gap-3 rounded-[6px] border border-rule-strong bg-bg-3 px-3 focus-within:border-signal focus-within:ring-2 focus-within:ring-[var(--signal-soft)]">
+          <span className="mono text-[0.9375rem] text-signal" aria-hidden="true">
             tx&gt;
           </span>
           <span className="sr-only">Message</span>
@@ -97,10 +97,10 @@ export function UartComposer() {
             placeholder="Type a message"
             autoComplete="off"
             spellCheck={false}
-            className="mono w-full min-w-0 bg-transparent py-2 text-[0.9rem] text-white placeholder:text-[var(--scope-ink-2)] focus:outline-none"
+            className="mono w-full min-w-0 bg-transparent py-2 text-[0.9375rem] text-ink placeholder:text-ink-3 focus:outline-none"
           />
         </label>
-        <button type="submit" className="td-btn justify-center">
+        <button type="submit" className="btn-solid justify-center">
           Send as email
         </button>
       </form>

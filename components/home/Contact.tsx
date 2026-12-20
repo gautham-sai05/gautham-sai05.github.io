@@ -1,64 +1,60 @@
 import { site } from '@/content/site';
+import { Section } from '@/components/ui/Section';
 import { Icon } from '@/components/ui/Icon';
+import { Button } from '@/components/ui/Button';
 import { CopyButton } from './CopyButton';
 import { UartComposer } from './UartComposer';
 
 const links = [
-  { href: site.links.github, label: 'GitHub', icon: 'github' as const },
+  { href: site.links.github, label: 'GitHub', icon: 'github' as const, sub: 'gautham-sai05' },
   { href: site.links.linkedin, label: 'LinkedIn', icon: 'linkedin' as const },
   { href: site.links.wiredVillage, label: 'The Wired Village', icon: 'out' as const },
 ];
 
-/** The ending: a dark bench, the address at full size, and a line you can transmit on. */
+/** The ending, on an instrument band: the address, the links, and a line you can transmit on. */
 export function Contact() {
   const [user, domain] = site.email.split('@');
   return (
-    <section id="contact" aria-labelledby="contact-title" className="relative overflow-hidden bg-[var(--scope-bg)] text-[var(--scope-ink)]">
-      <div className="shell relative pb-16 pt-24 md:pb-20 md:pt-32">
-        <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2">
-          <p className="mono text-xs text-[var(--ch-sig)]" aria-hidden="true">
-            8
-          </p>
-          <h2 id="contact-title" className="wide text-[1.15rem] font-[650] text-white">
-            Contact
-          </h2>
-          <p className="text-[0.95rem] text-[var(--scope-ink-2)]">Roles, talks, collaborations, CTF hardware. Email is quickest.</p>
-        </div>
-
-        <a href={`mailto:${site.email}`} className="contact-mail display group mt-8 block text-white transition-colors hover:text-[var(--ch-uart)]">
-          <span className="block">{user}</span>
-          <span className="block text-[var(--scope-ink-2)] transition-colors group-hover:text-[var(--ch-uart)]">@{domain}</span>
-        </a>
-
-        <div className="mt-8 flex flex-wrap items-center gap-x-2 gap-y-3">
-          <CopyButton text={site.email} label="Copy address" dark />
-          <a
-            href={site.resume}
-            download=""
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 px-5 font-semibold text-white transition-colors hover:border-white"
-          >
-            <Icon name="down" /> Résumé PDF
+    <Section
+      id="contact"
+      n="8"
+      title="Contact"
+      band="instrument"
+      note="Roles, talks, collaborations, CTF hardware. Email is quickest."
+      hint="Type a message: it goes out as UART"
+    >
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start lg:gap-14">
+        <div>
+          <a href={`mailto:${site.email}`} className="contact-mail group block transition-colors duration-200 hover:text-signal">
+            <span className="whitespace-nowrap">{user}</span>
+            <wbr />
+            <span className="whitespace-nowrap text-ink-3 transition-colors duration-200 group-hover:text-signal">@{domain}</span>
           </a>
-          {links.map((l) => (
-            <a
-              key={l.label}
-              href={l.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 px-3 text-[0.95rem] text-[var(--scope-ink)] transition-colors hover:text-white"
-            >
-              <Icon name={l.icon} /> {l.label}
-            </a>
-          ))}
-          <span className="inline-flex min-h-11 items-center gap-2 px-3 text-[0.95rem]">
-            <span className="mono text-[0.75rem] text-[var(--scope-ink-2)]">discord</span> {site.discord}
-          </span>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <Button href={`mailto:${site.email}`} magnetic icon={<Icon name="mail" />}>
+              Write an email
+            </Button>
+            <CopyButton text={site.email} label="Copy address" />
+            <Button href={site.resume} variant="line" download icon={<Icon name="down" />}>
+              Résumé PDF
+            </Button>
+          </div>
+          <ul className="mt-8 border-t border-rule text-[1.0625rem]">
+            {links.map((l) => (
+              <li key={l.label} className="border-b border-rule">
+                <a href={l.href} target="_blank" rel="noopener noreferrer" className="row-link">
+                  <Icon name={l.icon} /> {l.label}
+                  {l.sub ? <span className="ml-auto mono text-[0.75rem] text-ink-3">{l.sub}</span> : null}
+                </a>
+              </li>
+            ))}
+            <li className="flex min-h-11 items-center gap-3 border-b border-rule py-2">
+              <span className="mono text-[0.75rem] text-ink-3">discord</span> {site.discord}
+            </li>
+          </ul>
         </div>
-
-        <div className="mt-14 md:mt-20">
-          <UartComposer />
-        </div>
+        <UartComposer />
       </div>
-    </section>
+    </Section>
   );
 }

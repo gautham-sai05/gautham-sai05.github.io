@@ -50,7 +50,7 @@ export function Figure({
           {children}
         </div>
       )}
-      <figcaption className="mt-2.5 text-[0.8rem] leading-snug text-ink-3">
+      <figcaption className="mt-2.5 text-[0.9375rem] leading-snug text-ink-3">
         <span className="flex items-baseline gap-3">
           {n ? <span className="mono shrink-0 text-signal">Fig. {n}</span> : null}
           <span className="min-w-0">{caption}</span>

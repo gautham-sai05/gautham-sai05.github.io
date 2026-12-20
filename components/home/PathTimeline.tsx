@@ -76,7 +76,7 @@ export function PathTimeline({ items }: { items: Milestone[] }) {
       {items.map((m, i) => {
         const body = (
           <>
-            <span className="mono tnum w-[3.6rem] shrink-0 pt-[0.2rem] text-right text-[0.7rem] text-ink-3">{m.when}</span>
+            <span className="mono tnum w-[3.6rem] shrink-0 pt-[0.2rem] text-right text-[0.75rem] text-ink-3">{m.when}</span>
             <span
               aria-hidden="true"
               data-dot=""
@@ -89,9 +89,9 @@ export function PathTimeline({ items }: { items: Milestone[] }) {
             <span className="min-w-0">
               <span className="block font-semibold leading-snug transition-colors group-hover/row:text-signal">
                 {m.title}
-                {m.upcoming ? <span className="mono ml-2 align-middle text-[0.65rem] font-normal text-signal">upcoming</span> : null}
+                {m.upcoming ? <span className="mono ml-2 align-middle text-[0.75rem] font-normal text-signal">upcoming</span> : null}
               </span>
-              <span className="block text-[0.88rem] leading-snug text-ink-2">{m.detail}</span>
+              <span className="block text-[0.9375rem] leading-snug text-ink-2">{m.detail}</span>
             </span>
           </>
         );

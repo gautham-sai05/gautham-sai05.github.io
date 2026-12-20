@@ -81,7 +81,7 @@ export function ThemeToggle({ className }: { className?: string }) {
           <span className={cn('h-1.5 w-1.5 rounded-full transition-colors', dark ? 'bg-signal shadow-[0_0_6px_var(--signal)]' : 'bg-bg')} />
         </span>
       </span>
-      <span className="mono hidden w-8 text-left text-[0.68rem] text-ink-2 xl:inline">{dark ? 'dark' : 'light'}</span>
+      <span className="mono hidden w-8 text-left text-[0.75rem] text-ink-2 xl:inline">{dark ? 'dark' : 'light'}</span>
     </button>
   );
 }

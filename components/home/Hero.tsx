@@ -10,7 +10,7 @@ export function Hero() {
     <section aria-label="Introduction" className="relative overflow-hidden pb-14 pt-24 md:pb-20 md:pt-28">
       <ParallaxTraces />
       <div className="shell relative">
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.92rem] text-ink-2">
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.9375rem] text-ink-2">
           <span className="flex items-center gap-2">
             <span className="led" data-on="true" data-blink="true" aria-hidden="true" />
             Hardware Team Lead, Team bi0s
@@ -42,10 +42,6 @@ export function Hero() {
           <Tilt max={2.2} glare={false}>
             <HeroCapture />
           </Tilt>
-          <p className="mt-3 max-w-[70ch] text-[0.78rem] leading-snug text-ink-3">
-            Generated in your browser from real encodings: UART 8N1, and a CAN 2.0A frame from my CAN toolkit (ID 0x12, rpm=805,
-            correct CRC and stuff bits). The power trace is a simulated AES-128 run.
-          </p>
         </div>
       </div>
     </section>

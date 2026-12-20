@@ -8,6 +8,7 @@ import { CommandPalette } from '@/components/shell/CommandPalette';
 import { StatusBar } from '@/components/shell/StatusBar';
 import { ScrollProgress } from '@/components/scroll/ScrollProgress';
 import { LightsOff } from '@/components/fun/LightsOff';
+import { BandLife } from '@/components/scroll/BandLife';
 
 const sans = Archivo({
   subsets: ['latin'],
@@ -47,8 +48,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#edf0f0' },
-    { media: '(prefers-color-scheme: dark)', color: '#0f1417' },
+    { media: '(prefers-color-scheme: light)', color: '#e9f3f5' },
+    { media: '(prefers-color-scheme: dark)', color: '#0a1a1d' },
   ],
 };
 
@@ -92,6 +93,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <StatusBar />
         <ScrollProgress />
         <LightsOff />
+        <BandLife />
       </body>
     </html>
   );

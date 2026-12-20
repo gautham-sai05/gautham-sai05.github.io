@@ -21,7 +21,7 @@ export function SwingBadge({ children, index }: { children: ReactNode; index: nu
     <div className="relative h-full pt-14">
       {/* lanyard */}
       <svg aria-hidden="true" className="absolute left-1/2 top-0 h-16 w-24 -translate-x-1/2 overflow-visible" viewBox="0 0 96 64">
-        <path d="M18 0 L44 58 M78 0 L52 58" stroke="var(--rule-strong)" strokeWidth="5" strokeLinecap="round" />
+        <path d="M18 0 L44 58 M78 0 L52 58" stroke="var(--rule-strong)" strokeWidth="1.5" strokeLinecap="round" />
         <rect x="40" y="52" width="16" height="12" rx="2" fill="var(--ink-3)" />
       </svg>
       <div

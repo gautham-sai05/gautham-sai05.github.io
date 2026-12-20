@@ -33,7 +33,7 @@ export function ProjectImage({
       creditHref={img.creditHref}
       noLink={noLink}
       className={className}
-      plateClassName={cn(img.onWhite && 'bg-white', img.plate === 'dark' && 'border-black/40 bg-[#050607]', fit === 'cover-box' && 'aspect-[8/5]', img.kind === 'render' && 'dotgrid')}
+      plateClassName={cn(img.onWhite && 'on-white bg-white', img.plate === 'dark' && 'border-black/40 bg-[#050607]', fit === 'cover-box' && 'aspect-[8/5]', img.kind === 'render' && 'dotgrid')}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img

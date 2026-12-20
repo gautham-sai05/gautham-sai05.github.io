@@ -92,7 +92,7 @@ export function LightsOff() {
       </p>
       <div
         role="status"
-        className="mono pointer-events-none fixed bottom-16 left-1/2 z-[60] -translate-x-1/2 rounded-[6px] border border-black/40 bg-[var(--scope-bg)] px-4 py-2.5 text-[0.8rem] text-[var(--scope-ink)] shadow-[var(--shadow-2)] transition-opacity duration-300"
+        className="mono pointer-events-none fixed bottom-16 left-1/2 z-[60] -translate-x-1/2 rounded-[6px] border border-black/40 bg-[var(--scope-bg)] px-4 py-2.5 text-[0.9375rem] text-[var(--scope-ink)] shadow-[var(--shadow-2)] transition-opacity duration-300"
         style={{ opacity: toast ? 1 : 0 }}
       >
         <span className="mr-2 text-[var(--ch-uart)]">VDD</span>

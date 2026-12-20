@@ -73,7 +73,7 @@ export function BusMarquee() {
       <div className="sr-tape absolute inset-x-[-4%] top-[18%] rotate-[1.6deg]">
         <Track refEl={b}>
           {parts.map((p) => (
-            <span key={p} className="sr-pocket wide shrink-0 text-[0.8rem] font-[750] uppercase tracking-[0.06em] md:text-[0.95rem]">
+            <span key={p} className="sr-pocket wide shrink-0 text-[0.9375rem] font-[750] uppercase tracking-[0.06em] md:text-[1.0625rem]">
               {p}
             </span>
           ))}
@@ -83,7 +83,7 @@ export function BusMarquee() {
       <div className="absolute inset-x-[-4%] top-[44%] -rotate-[2deg] border-y border-black/50 bg-[var(--scope-bg)] py-2.5 text-[var(--scope-ink)] shadow-[var(--shadow-2)] md:py-3">
         <Track refEl={a}>
           {frames.map(([bus, id, data], i) => (
-            <span key={i} className="mono flex shrink-0 items-baseline gap-2.5 px-5 text-[0.72rem] md:text-[0.8rem]">
+            <span key={i} className="mono flex shrink-0 items-baseline gap-2.5 px-5 text-[0.75rem] md:text-[0.9375rem]">
               <span style={{ color: bus === 'can0' ? 'var(--ch-can)' : bus === 'uart' ? 'var(--ch-uart)' : 'var(--ch-clk)' }}>{bus}</span>
               <span className="text-[var(--scope-ink-2)]">{id}</span>
               <span>{data}</span>

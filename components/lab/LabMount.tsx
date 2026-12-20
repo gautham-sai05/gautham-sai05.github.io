@@ -29,8 +29,8 @@ function Placeholder({ bay }: { bay: LabBay }) {
     >
       <div className="flex items-center gap-2">
         <span className="led" data-on="true" data-blink="true" style={{ background: color }} aria-hidden="true" />
-        <span className="mono text-[0.7rem]">mount: {bay.id}</span>
-        <span className="mono ml-auto text-[0.65rem] text-[var(--scope-ink-2)]">no widget yet</span>
+        <span className="mono text-[0.75rem]">mount: {bay.id}</span>
+        <span className="mono ml-auto text-[0.75rem] text-[var(--scope-ink-2)]">no widget yet</span>
       </div>
       <svg viewBox="0 0 600 80" preserveAspectRatio="none" className="h-20 w-full" aria-hidden="true">
         <path
@@ -43,8 +43,8 @@ function Placeholder({ bay }: { bay: LabBay }) {
         />
       </svg>
       <div>
-        <p className="text-[0.8rem] text-[var(--scope-ink-2)]">Being wired up. It will let you:</p>
-        <ul className="mt-2 space-y-1 text-[0.92rem]">
+        <p className="text-[0.9375rem] text-[var(--scope-ink-2)]">Being wired up. It will let you:</p>
+        <ul className="mt-2 space-y-1 text-[0.9375rem]">
           {bay.plan.map((p) => (
             <li key={p} className="flex gap-2">
               <span className="mono" style={{ color }} aria-hidden="true">›</span>

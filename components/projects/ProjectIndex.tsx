@@ -284,12 +284,12 @@ export function ProjectIndex({ entries }: { entries: Entry[] }) {
                 aria-pressed={pressed}
                 onClick={() => choose(d.id)}
                 className={cn(
-                  'group/f flex min-h-10 items-center gap-2 rounded-full border px-3.5 text-[0.9rem] font-[560] transition-[background-color,border-color,color] duration-150 active:scale-[0.97]',
+                  'group/f flex min-h-10 items-center gap-2 rounded-full border px-3.5 text-[0.9375rem] font-[560] transition-[background-color,border-color,color] duration-150 active:scale-[0.97]',
                   pressed ? 'border-ink bg-ink text-bg' : 'border-rule-strong text-ink hover:border-ink',
                 )}
               >
                 {d.label}
-                <span className={cn('mono tnum text-[0.68rem]', pressed ? 'text-bg' : 'text-ink-3')}>{n}</span>
+                <span className={cn('mono tnum text-[0.75rem]', pressed ? 'text-bg' : 'text-ink-3')}>{n}</span>
               </button>
             );
           })}
@@ -309,7 +309,7 @@ export function ProjectIndex({ entries }: { entries: Entry[] }) {
                 <h2 id={`pj-${g.id}`} className="wide text-[1.05rem] font-[720]">
                   {g.title}
                 </h2>
-                <p className="mono text-[0.7rem] text-ink-3">{g.note}</p>
+                <p className="mono text-[0.75rem] text-ink-3">{g.note}</p>
               </div>
               <ol>
                 {rows.map((e) => (
@@ -349,33 +349,17 @@ function Row({ e, reg, lit }: { e: Entry; reg: (el: HTMLElement | null) => void;
         data-lit={lit}
         className="pj-row group relative grid grid-cols-[2.25rem_minmax(0,1fr)_auto] gap-x-3 py-6 outline-none sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] sm:gap-x-5 md:py-8"
       >
-        <span className="mono tnum pt-[0.35em] text-[0.78rem] text-ink-3 transition-colors group-hover:text-signal group-data-[lit=true]:text-signal">{e.n}</span>
+        <span className="mono tnum pt-[0.35em] text-[0.9375rem] text-ink-3 transition-colors group-hover:text-signal group-data-[lit=true]:text-signal">{e.n}</span>
 
         <span className="min-w-0">
           <span className="pj-title wide block text-[clamp(1.55rem,4.2vw,3.4rem)] font-[760] leading-[0.95] tracking-[-0.025em]">{e.title}</span>
 
           <span className="mt-4 grid gap-x-10 gap-y-3 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
             <span className="block">
-              <span className="block text-[0.95rem] font-[620] text-ink">{e.kind}</span>
-              <span className="mono mt-2 flex flex-wrap gap-x-2.5 gap-y-1 text-[0.7rem] text-ink-2">
-                {e.parts.map((p) => (
-                  <span key={p}>{p}</span>
-                ))}
-                {e.more ? <span className="text-ink-3">+{e.more}</span> : null}
-              </span>
+              <span className="block text-[1.0625rem] font-[620] text-ink">{e.kind}</span>
             </span>
             <span className="block">
-              <span className="block max-w-[56ch] text-[0.98rem] leading-snug text-ink-2">{e.line}</span>
-              {e.specs.length ? (
-                <span className="mono mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[0.7rem]">
-                  {e.specs.map((s) => (
-                    <span key={s.k}>
-                      <span className="text-ink-3">{s.k} </span>
-                      <span className="text-ink">{s.v}</span>
-                    </span>
-                  ))}
-                </span>
-              ) : null}
+              <span className="block max-w-[56ch] text-[1.0625rem] leading-snug text-ink-2">{e.line}</span>
             </span>
           </span>
 

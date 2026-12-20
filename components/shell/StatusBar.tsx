@@ -45,7 +45,7 @@ export function StatusBar() {
   return (
     <div
       aria-hidden="true"
-      className="mono pointer-events-none fixed bottom-4 left-4 z-30 hidden items-center gap-3 rounded-full border border-rule bg-[color-mix(in_srgb,var(--bg-2)_92%,transparent)] px-3 py-1.5 text-[0.62rem] text-ink-3 shadow-[var(--shadow-1)] min-[1880px]:flex"
+      className="mono pointer-events-none fixed bottom-4 left-4 z-30 hidden items-center gap-3 rounded-full border border-rule bg-[color-mix(in_srgb,var(--bg-2)_92%,transparent)] px-3 py-1.5 text-[0.75rem] text-ink-3 shadow-[var(--shadow-1)] min-[1880px]:flex"
     >
       <span className="led !h-1.5 !w-1.5" data-on="true" data-blink="true" />
       <span>

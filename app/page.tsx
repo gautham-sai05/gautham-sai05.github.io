@@ -1,7 +1,6 @@
 import { Hero } from '@/components/home/Hero';
 import { About } from '@/components/home/About';
-import { Work, WorkMore } from '@/components/home/Work';
-import { Teardown } from '@/components/home/Teardown';
+import { Work } from '@/components/home/Work';
 import { Talks } from '@/components/home/Talks';
 import { Experience } from '@/components/home/Experience';
 import { Publication } from '@/components/home/Publication';
@@ -16,8 +15,6 @@ export default function Home() {
       <Hero />
       <About />
       <Work />
-      <Teardown />
-      <WorkMore />
       <BusMarquee />
       <Talks />
       <Experience />

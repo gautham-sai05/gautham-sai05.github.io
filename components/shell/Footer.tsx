@@ -3,8 +3,8 @@ import { site } from '@/content/site';
 
 export function Footer() {
   return (
-    <footer className="border-t border-white/10 bg-[var(--scope-bg)] text-[var(--scope-ink)]">
-      <div className="shell flex flex-col gap-6 py-10 text-[0.85rem] text-[var(--scope-ink)] md:flex-row md:items-center">
+    <footer data-band="instrument" className="border-t border-rule">
+      <div className="shell flex flex-col gap-6 py-10 text-[0.9375rem] text-ink-2 md:flex-row md:items-center">
         <p className="flex items-center gap-2">
           <span className="led" data-on="true" aria-hidden="true" />
           {site.name}, {site.location}
@@ -41,7 +41,7 @@ export function Footer() {
             </a>
           </li>
         </ul>
-        <p className="mono text-[0.75rem] text-[var(--scope-ink-2)]">Rev 2026.12</p>
+        <p className="mono text-[0.75rem] text-ink-3">Rev 2026.12</p>
       </div>
     </footer>
   );

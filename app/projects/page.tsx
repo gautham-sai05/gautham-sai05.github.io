@@ -22,14 +22,14 @@ export default function ProjectsIndex() {
       <div className="shell">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
           <div>
-            <p className="mono text-[0.72rem] text-ink-3">/projects · index</p>
+            <p className="mono text-[0.75rem] text-ink-3">/projects · index</p>
             <h1 className="display mt-3 text-[clamp(3rem,9vw,8rem)]">Projects</h1>
           </div>
           <div className="max-w-[40ch] lg:pb-2">
             <p className="wide text-[clamp(1.1rem,1.6vw,1.35rem)] font-[560] leading-[1.25]">
               {cap(say(main))} case studies and {say(side)} side projects. Each row has a probe on it.
             </p>
-            <p className="mono mt-3 text-[0.7rem] leading-relaxed text-ink-3">
+            <p className="mono mt-3 text-[0.75rem] leading-relaxed text-ink-3">
               <span className="pj-hint-fine">Hover or focus a row to see its signal. ↑ ↓ move, enter opens.</span>
               <span className="pj-hint-touch">Tap a row to open it.</span>
             </p>

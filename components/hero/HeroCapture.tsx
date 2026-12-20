@@ -89,6 +89,28 @@ export function HeroCapture() {
     return () => window.removeEventListener('capture:rerun', rerun);
   }, []);
 
+  // Idle: the trigger re-arms every 14 s while the capture is on screen and nobody is probing it.
+  const probing = useRef(false);
+  probing.current = cursor !== null || marker !== null;
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const el = areaRef.current;
+    if (!el) return;
+    let seen = false;
+    const io = new IntersectionObserver(([e]) => (seen = e.isIntersecting));
+    io.observe(el);
+    const t = setInterval(() => {
+      if (seen && !probing.current && document.visibilityState === 'visible') {
+        setRun((r) => r + 1);
+        setSeed((s) => s + 1);
+      }
+    }, 14000);
+    return () => {
+      io.disconnect();
+      clearInterval(t);
+    };
+  }, []);
+
   const fracFromEvent = useCallback((clientX: number) => {
     const r = areaRef.current?.getBoundingClientRect();
     if (!r) return null;
@@ -138,7 +160,7 @@ export function HeroCapture() {
         style={{ ['--sweep' as string]: `${SWEEP_MS}ms` }}
       >
         {/* Toolbar */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-2 pb-2 pt-1 text-[0.7rem] sm:px-3">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-2 pb-2 pt-1 text-[0.75rem] sm:px-3">
           <span className="flex items-center gap-2">
             <span className="led" data-on="true" style={{ background: 'var(--ch-sig)' }} aria-hidden="true" />
             <span className="mono">capture</span>
@@ -187,10 +209,10 @@ export function HeroCapture() {
                 >
                   <span className="flex items-center gap-1.5">
                     <span className="h-2 w-2 shrink-0 rounded-[2px]" style={{ background: r.color }} aria-hidden="true" />
-                    <span className="mono text-[0.72rem] text-white">{r.id}</span>
+                    <span className="mono text-[0.75rem] text-white">{r.id}</span>
                     <span className="hidden text-[0.75rem] font-semibold sm:inline">{r.name}</span>
                   </span>
-                  <span className="mono hidden text-[0.6rem] leading-tight text-[var(--scope-ink-2)] sm:block">{r.meta}</span>
+                  <span className="mono hidden text-[0.75rem] leading-tight text-[var(--scope-ink-2)] sm:block">{r.meta}</span>
                 </div>
               ))}
             </div>
@@ -214,16 +236,6 @@ export function HeroCapture() {
                 backgroundSize: '10% 100%',
               }}
             >
-              {/* Probe light that follows the cursor */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 w-40 -translate-x-1/2 opacity-0 transition-opacity duration-300"
-                style={{
-                  left: cursor === null ? '50%' : pct(cursor),
-                  opacity: cursor === null ? 0 : 1,
-                  background: 'radial-gradient(closest-side, rgba(255,255,255,0.07), transparent)',
-                }}
-              />
 
               {/* D0 UART */}
               <Row height="h-[4.25rem] sm:h-[4.75rem]" sweepKey={run} delay={0}>
@@ -250,7 +262,7 @@ export function HeroCapture() {
                       <span
                         key={r.label}
                         className={cn(
-                          'mono absolute top-0 hidden truncate border-l px-1 text-[0.58rem] leading-4 transition-colors md:block',
+                          'mono absolute top-0 hidden truncate border-l px-1 text-[0.75rem] leading-4 transition-colors md:block',
                           on ? 'border-[var(--ch-pwr)] text-white' : 'border-white/10 text-[var(--scope-ink-2)]',
                         )}
                         style={{ left: pct(r.start / power.values.length), width: pct((r.end - r.start) / power.values.length) }}
@@ -268,7 +280,7 @@ export function HeroCapture() {
               {/* Marker A */}
               {marker !== null ? (
                 <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 w-px border-l border-dashed border-[var(--ch-clk)]" style={{ left: pct(marker) }}>
-                  <span className="mono absolute -top-0 left-1 rounded-sm bg-[var(--ch-clk)] px-1 text-[0.6rem] font-bold text-black">A</span>
+                  <span className="mono absolute -top-0 left-1 rounded-sm bg-[var(--ch-clk)] px-1 text-[0.75rem] font-bold text-black">A</span>
                 </div>
               ) : null}
 
@@ -283,10 +295,10 @@ export function HeroCapture() {
 
           {/* Time ruler */}
           <div className="grid grid-cols-[3.1rem_minmax(0,1fr)] border-t border-[var(--scope-grid)] sm:grid-cols-[8.5rem_minmax(0,1fr)]" aria-hidden="true">
-            <span className="mono px-2 py-1 text-[0.6rem] text-[var(--scope-ink-2)] sm:px-3">µs</span>
+            <span className="mono px-2 py-1 text-[0.75rem] text-[var(--scope-ink-2)] sm:px-3">µs</span>
             <div className="relative h-5">
               {[0, 50, 100, 150, 200, 250].map((t) => (
-                <span key={t} className="mono absolute top-1 -translate-x-1/2 text-[0.6rem] text-[var(--scope-ink-2)] first:translate-x-1" style={{ left: pct((t * 1e-6) / WINDOW) }}>
+                <span key={t} className="mono absolute top-1 -translate-x-1/2 text-[0.75rem] text-[var(--scope-ink-2)] first:translate-x-1" style={{ left: pct((t * 1e-6) / WINDOW) }}>
                   {t}
                 </span>
               ))}
@@ -295,7 +307,7 @@ export function HeroCapture() {
         </div>
 
         {/* Readout */}
-        <div className="mono grid min-h-[3.25rem] grid-cols-2 gap-x-4 gap-y-0.5 px-2 pb-1 pt-2 text-[0.68rem] leading-relaxed sm:grid-cols-4 sm:px-3" aria-live="polite">
+        <div className="mono grid min-h-[3.25rem] grid-cols-2 gap-x-4 gap-y-0.5 px-2 pb-1 pt-2 text-[0.75rem] leading-relaxed sm:grid-cols-4 sm:px-3" aria-live="polite">
           {cursor === null ? (
             <span className="col-span-2 text-[var(--scope-ink-2)] sm:col-span-4">
               <span className="pointer-fine:inline hidden">Move across the capture to probe it. Click to drop marker A.</span>
@@ -379,7 +391,7 @@ function Decodes({ ch, color, active, kind }: { ch: DigitalChannel; color: strin
           <span
             key={i}
             className={cn(
-              'mono absolute top-0 flex h-full items-center justify-center overflow-hidden whitespace-nowrap rounded-[3px] text-[0.62rem] font-semibold transition-[background-color,color] duration-150',
+              'mono absolute top-0 flex h-full items-center justify-center overflow-hidden whitespace-nowrap rounded-[3px] text-[0.75rem] font-semibold transition-[background-color,color] duration-150',
               kind === 'can' && width < 0.012 && 'text-transparent',
               kind === 'can' && width < 0.05 && 'max-sm:text-transparent',
             )}

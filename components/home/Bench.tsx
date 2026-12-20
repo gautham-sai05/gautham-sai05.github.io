@@ -6,9 +6,9 @@ import { TheyyamBadge } from './TheyyamBadge';
 export function Bench() {
   const [theyyam, ...rest] = bench;
   return (
-    <div className="mt-24 border-t border-rule-strong pt-10">
-      <h3 className="wide text-[1.5rem] font-[750] tracking-[-0.015em]">More from the bench</h3>
-      <p className="mt-1 text-[0.95rem] text-ink-2">Side builds and research on GitHub.</p>
+    <div className="mt-8 border-t border-rule pt-10">
+      <h3 className="h3-title">More from the bench</h3>
+      <p className="mt-1 text-[1.0625rem] text-ink-2">Side builds and research on GitHub.</p>
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center">
         <Reveal>
           <TheyyamBadge />
@@ -33,10 +33,10 @@ function BenchRow({ item, big }: { item: (typeof bench)[number]; big?: boolean }
     <>
       <span className="flex items-baseline gap-3">
         <span className={big ? 'wide text-[1.35rem] font-[750]' : 'text-[1.05rem] font-semibold'}>{item.name}</span>
-        {item.role ? <span className="text-[0.8rem] text-ink-3">{item.role}</span> : null}
+        {item.role ? <span className="text-[0.9375rem] text-ink-3">{item.role}</span> : null}
         {item.href ? <Icon name="out" size={14} className="ml-auto shrink-0 text-ink-3 transition-[color,transform] group-hover/b:-translate-y-0.5 group-hover/b:translate-x-0.5 group-hover/b:text-signal" /> : null}
       </span>
-      <span className="mt-1 block max-w-[52ch] text-[0.95rem] leading-snug text-ink-2">{item.line}</span>
+      <span className="mt-1 block max-w-[52ch] text-[1.0625rem] leading-snug text-ink-2">{item.line}</span>
     </>
   );
   return item.href ? (

@@ -209,7 +209,7 @@ export function CommandPalette() {
           lastGroup = item.group;
           return (
             <li key={item.id} role="presentation">
-              {header ? <p className="px-3 pb-1 pt-3 text-[0.72rem] font-semibold text-ink-3">{header}</p> : null}
+              {header ? <p className="px-3 pb-1 pt-3 text-[0.75rem] font-semibold text-ink-3">{header}</p> : null}
               <div
                 id={`cmd-${item.id}`}
                 role="option"
@@ -217,18 +217,18 @@ export function CommandPalette() {
                 onMouseMove={() => setSel(i)}
                 onClick={() => runItem(item)}
                 className={cn(
-                  'flex min-h-11 cursor-pointer items-center gap-3 rounded-[6px] px-3 text-[0.95rem]',
+                  'flex min-h-11 cursor-pointer items-center gap-3 rounded-[6px] px-3 text-[1.0625rem]',
                   i === sel ? 'bg-ink text-bg' : 'text-ink',
                 )}
               >
-                <span className={cn(item.group === 'Shell' && 'mono text-[0.85rem]')}>{item.label}</span>
-                {item.hint ? <span className={cn('ml-auto truncate text-[0.8rem]', i === sel ? 'text-bg/70' : 'text-ink-3')}>{item.hint}</span> : null}
+                <span className={cn(item.group === 'Shell' && 'mono text-[0.9375rem]')}>{item.label}</span>
+                {item.hint ? <span className={cn('ml-auto truncate text-[0.9375rem]', i === sel ? 'text-bg/70' : 'text-ink-3')}>{item.hint}</span> : null}
               </div>
             </li>
           );
         })}
       </ul>
-      <div className="flex items-center gap-4 border-t border-rule px-4 py-2.5 text-[0.72rem] text-ink-3">
+      <div className="flex items-center gap-4 border-t border-rule px-4 py-2.5 text-[0.75rem] text-ink-3">
         <span>
           <kbd className="mono">↑↓</kbd> move
         </span>

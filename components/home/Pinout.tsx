@@ -27,10 +27,10 @@ function place(): Placed[] {
       const off = (i - 4.5) * PITCH;
       let x = 0;
       let y = 0;
-      if (side === 'left') (x = C - B / 2), (y = CY + off);
-      if (side === 'bottom') (x = C + off), (y = CY + B / 2);
-      if (side === 'right') (x = C + B / 2), (y = CY - off);
-      if (side === 'top') (x = C - off), (y = CY - B / 2);
+      if (side === 'left') ((x = C - B / 2), (y = CY + off));
+      if (side === 'bottom') ((x = C + off), (y = CY + B / 2));
+      if (side === 'right') ((x = C + B / 2), (y = CY - off));
+      if (side === 'top') ((x = C - off), (y = CY - B / 2));
       out.push({ ...pin, port, idx: i, number: si * 10 + i + 1, x, y, side, key: `${port.id}${i}` });
     });
   });
@@ -46,9 +46,7 @@ export function Pinout() {
 
   const related = useMemo(() => {
     const uses = new Set((current.uses ?? []).map((u) => u.split(' (')[0]));
-    return new Set(
-      pins.filter((p, i) => i !== sel && (p.uses ?? []).some((u) => uses.has(u.split(' (')[0]))).map((p) => p.key),
-    );
+    return new Set(pins.filter((p, i) => i !== sel && (p.uses ?? []).some((u) => uses.has(u.split(' (')[0]))).map((p) => p.key));
   }, [current, pins, sel]);
 
   const move = (to: number) => {
@@ -65,133 +63,163 @@ export function Pinout() {
     else if ((e.key === 'Enter' || e.key === ' ') && pins[i].nc) (e.preventDefault(), setProbedNc(true));
   };
 
+  const chip = (compact: boolean) => (
+    <svg
+      viewBox={compact ? `${C - B / 2 - LEG - 34} ${CY - B / 2 - LEG - 34} ${B + 2 * (LEG + 34)} ${B + 2 * (LEG + 34)}` : '120 34 520 512'}
+      className="w-full"
+      role="group"
+      aria-label="Skills pinout. Use arrow keys to move between pins."
+    >
+      {/* body */}
+      <rect x={C - B / 2} y={CY - B / 2} width={B} height={B} rx="10" fill="#15191b" stroke="#2a3134" strokeWidth="1.5" />
+      <rect x={C - B / 2 + 8} y={CY - B / 2 + 8} width={B - 16} height={B - 16} rx="6" fill="none" stroke="#0d1012" strokeWidth="1" />
+      <circle cx={C - B / 2 + 24} cy={CY - B / 2 + 24} r="7" fill="#0b0e0f" stroke="#2a3134" strokeWidth="1" />
+      <text
+        x={C}
+        y={CY - 14}
+        textAnchor="middle"
+        fill="#8a9496"
+        fontSize={compact && current.name.length > 12 ? 15 : 20}
+        fontWeight="800"
+        style={{ fontVariationSettings: "'wdth' 125" }}
+      >
+        {compact ? (current.nc ? 'NC' : current.name.toUpperCase()) : 'GAUTHAM SAI'}
+      </text>
+      <text x={C} y={CY + 12} textAnchor="middle" fill="#8a9496" opacity="0.7" fontSize="11" fontFamily="var(--font-mono)">
+        HWSEC-40 QFP
+      </text>
+      <text x={C} y={CY + 30} textAnchor="middle" fill="#8a9496" opacity="0.5" fontSize="10" fontFamily="var(--font-mono)">
+        KL 2024
+      </text>
+      {/* port labels inside the body edges */}
+      {ports.map((p) => {
+        const t = {
+          left: { x: C - B / 2 + 14, y: CY + 4, r: -90 },
+          right: { x: C + B / 2 - 14, y: CY + 4, r: 90 },
+          top: { x: C, y: CY - B / 2 + 22, r: 0 },
+          bottom: { x: C, y: CY + B / 2 - 14, r: 0 },
+        }[p.side];
+        return (
+          <text
+            key={p.id}
+            x={t.x}
+            y={t.y}
+            transform={t.r ? `rotate(${t.r} ${t.x} ${t.y})` : undefined}
+            textAnchor="middle"
+            fill="#8a9496"
+            opacity="0.55"
+            fontSize="10"
+            fontFamily="var(--font-mono)"
+          >
+            {p.id} {p.label.toLowerCase()}
+          </text>
+        );
+      })}
+
+      {pins.map((p, i) => {
+        const on = i === sel;
+        const rel = related.has(p.key);
+        const horiz = p.side === 'left' || p.side === 'right';
+        const dir = p.side === 'left' || p.side === 'top' ? -1 : 1;
+        const leg = horiz
+          ? { x: p.side === 'left' ? p.x - LEG : p.x, y: p.y - 4, w: LEG, h: 8 }
+          : { x: p.x - 4, y: p.side === 'top' ? p.y - LEG : p.y, w: 8, h: LEG };
+        const lx = horiz ? p.x + dir * (LEG + 8) : p.x;
+        const ly = horiz ? p.y + 4 : p.y + dir * (LEG + 8);
+        const rot = horiz ? undefined : `rotate(-90 ${lx} ${ly})`;
+        const anchor = horiz ? (p.side === 'left' ? 'end' : 'start') : p.side === 'top' ? 'start' : 'end';
+        return (
+          <g
+            key={p.key}
+            ref={(n) => {
+              refs.current[i] = n;
+            }}
+            role="button"
+            tabIndex={on ? 0 : -1}
+            aria-label={`Pin ${p.number}, ${p.port.id}${p.idx}: ${p.nc ? 'not connected' : p.name}`}
+            aria-pressed={on}
+            onMouseEnter={() => !compact && setSel(i)}
+            onFocus={() => setSel(i)}
+            onClick={() => (setSel(i), p.nc && setProbedNc(true))}
+            onKeyDown={(e) => onKey(e, i)}
+            className="cursor-pointer outline-none [&:focus-visible>rect:first-child]:stroke-signal"
+          >
+            <rect
+              x={leg.x}
+              y={leg.y}
+              width={leg.w}
+              height={leg.h}
+              rx="1"
+              fill={on ? 'var(--signal)' : rel ? 'var(--copper)' : 'var(--rule-strong)'}
+              stroke="transparent"
+              strokeWidth="2"
+              className="transition-[fill] duration-150"
+            />
+            {/* bigger invisible hit area */}
+            <rect
+              x={horiz ? (p.side === 'left' ? p.x - 120 : p.x) : p.x - PITCH / 2}
+              y={horiz ? p.y - PITCH / 2 : p.side === 'top' ? p.y - 120 : p.y}
+              width={horiz ? 120 : PITCH}
+              height={horiz ? PITCH : 120}
+              fill="transparent"
+            />
+            <text
+              x={lx}
+              y={ly}
+              transform={rot}
+              textAnchor={anchor}
+              dominantBaseline={horiz ? undefined : 'middle'}
+              fontSize={compact ? 13 : 12.5}
+              fontWeight={on ? 700 : 500}
+              fill={on ? 'var(--signal)' : rel ? 'var(--copper)' : p.nc ? 'var(--ink-3)' : 'var(--ink)'}
+              className="transition-[fill] duration-150"
+            >
+              {compact ? `${p.port.id}${p.idx}` : p.name}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-center">
-      <div className="hidden md:block">
-        <svg viewBox="120 34 520 512" className="w-full" role="group" aria-label="Skills pinout. Use arrow keys to move between pins.">
-          {/* body */}
-          <rect x={C - B / 2} y={CY - B / 2} width={B} height={B} rx="10" fill="var(--ink)" />
-          <circle cx={C - B / 2 + 22} cy={CY - B / 2 + 22} r="7" fill="var(--bg)" opacity="0.9" />
-          <text x={C} y={CY - 14} textAnchor="middle" fill="var(--bg)" fontSize="20" fontWeight="800" style={{ fontVariationSettings: "'wdth' 125" }}>
-            GAUTHAM SAI
-          </text>
-          <text x={C} y={CY + 12} textAnchor="middle" fill="var(--bg)" opacity="0.7" fontSize="11" fontFamily="var(--font-mono)">
-            HWSEC-40 QFP
-          </text>
-          <text x={C} y={CY + 30} textAnchor="middle" fill="var(--bg)" opacity="0.5" fontSize="10" fontFamily="var(--font-mono)">
-            KL 2024
-          </text>
-          {/* port labels inside the body edges */}
-          {ports.map((p) => {
-            const t = {
-              left: { x: C - B / 2 + 14, y: CY + 4, r: -90 },
-              right: { x: C + B / 2 - 14, y: CY + 4, r: 90 },
-              top: { x: C, y: CY - B / 2 + 22, r: 0 },
-              bottom: { x: C, y: CY + B / 2 - 14, r: 0 },
-            }[p.side];
-            return (
-              <text
-                key={p.id}
-                x={t.x}
-                y={t.y}
-                transform={t.r ? `rotate(${t.r} ${t.x} ${t.y})` : undefined}
-                textAnchor="middle"
-                fill="var(--bg)"
-                opacity="0.55"
-                fontSize="10"
-                fontFamily="var(--font-mono)"
-              >
-                {p.id} {p.label.toLowerCase()}
-              </text>
-            );
-          })}
-
-          {pins.map((p, i) => {
-            const on = i === sel;
-            const rel = related.has(p.key);
-            const horiz = p.side === 'left' || p.side === 'right';
-            const dir = p.side === 'left' || p.side === 'top' ? -1 : 1;
-            const leg = horiz ? { x: p.side === 'left' ? p.x - LEG : p.x, y: p.y - 4, w: LEG, h: 8 } : { x: p.x - 4, y: p.side === 'top' ? p.y - LEG : p.y, w: 8, h: LEG };
-            const lx = horiz ? p.x + dir * (LEG + 8) : p.x;
-            const ly = horiz ? p.y + 4 : p.y + dir * (LEG + 8);
-            const rot = horiz ? undefined : `rotate(-90 ${lx} ${ly})`;
-            const anchor = horiz ? (p.side === 'left' ? 'end' : 'start') : p.side === 'top' ? 'start' : 'end';
-            return (
-              <g
-                key={p.key}
-                ref={(n) => {
-                  refs.current[i] = n;
-                }}
-                role="button"
-                tabIndex={on ? 0 : -1}
-                aria-label={`Pin ${p.number}, ${p.port.id}${p.idx}: ${p.nc ? 'not connected' : p.name}`}
-                aria-pressed={on}
-                onMouseEnter={() => setSel(i)}
-                onFocus={() => setSel(i)}
-                onClick={() => (setSel(i), p.nc && setProbedNc(true))}
-                onKeyDown={(e) => onKey(e, i)}
-                className="cursor-pointer outline-none [&:focus-visible>rect:first-child]:stroke-signal"
-              >
-                <rect
-                  x={leg.x}
-                  y={leg.y}
-                  width={leg.w}
-                  height={leg.h}
-                  rx="1"
-                  fill={on ? 'var(--signal)' : rel ? 'var(--copper)' : 'var(--rule-strong)'}
-                  stroke="transparent"
-                  strokeWidth="2"
-                  className="transition-[fill] duration-150"
-                />
-                {/* bigger invisible hit area */}
-                <rect
-                  x={horiz ? (p.side === 'left' ? p.x - 120 : p.x) : p.x - PITCH / 2}
-                  y={horiz ? p.y - PITCH / 2 : p.side === 'top' ? p.y - 120 : p.y}
-                  width={horiz ? 120 : PITCH}
-                  height={horiz ? PITCH : 120}
-                  fill="transparent"
-                />
-                <text
-                  x={lx}
-                  y={ly}
-                  transform={rot}
-                  textAnchor={anchor}
-                  dominantBaseline={horiz ? undefined : 'middle'}
-                  fontSize="12.5"
-                  fontWeight={on ? 700 : 500}
-                  fill={on ? 'var(--signal)' : rel ? 'var(--copper)' : p.nc ? 'var(--ink-3)' : 'var(--ink)'}
-                  className="transition-[fill] duration-150"
-                >
-                  {p.name}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
-      </div>
+      <div className="mx-auto w-full max-w-[20rem] md:hidden">{chip(true)}</div>
+      <div className="hidden md:block">{chip(false)}</div>
 
       {/* Detail panel (desktop) */}
-      <div className="hidden md:block" aria-live="polite">
+      <div aria-live="polite">
         <div className="rounded-[8px] border border-rule-strong bg-bg-2 p-5 shadow-[var(--shadow-1)]">
-          <p className="mono text-[0.72rem] text-ink-3">
-            Pin {current.number} <span className="text-signal">{current.port.id}{current.idx}</span> {current.port.label}
+          <p className="mono text-[0.75rem] text-ink-3">
+            Pin {current.number}{' '}
+            <span className="text-signal">
+              {current.port.id}
+              {current.idx}
+            </span>{' '}
+            {current.port.label}
           </p>
           <p className="wide mt-2 text-[2rem] font-[800] leading-none tracking-[-0.02em]">{current.nc ? 'NC' : current.name}</p>
           {current.nc ? (
-            <div className="mt-4 text-[0.92rem] text-ink-2">
+            <div className="mt-4 text-[0.9375rem] text-ink-2">
               <p>No connect. Leave floating. Do not probe.</p>
               {probedNc ? (
-                <p className="mono mt-3 break-all rounded-[4px] bg-[var(--scope-bg)] p-2.5 text-[0.75rem] text-[var(--ch-uart)]">{ncFlag}</p>
+                <p className="mono mt-3 break-all rounded-[4px] bg-[var(--scope-bg)] p-2.5 text-[0.75rem] text-[var(--ch-uart)]">
+                  {ncFlag}
+                </p>
               ) : (
-                <button type="button" onClick={() => setProbedNc(true)} className="mt-3 min-h-11 rounded-full border border-rule-strong px-4 text-[0.85rem] font-semibold hover:border-signal hover:text-signal">
+                <button
+                  type="button"
+                  onClick={() => setProbedNc(true)}
+                  className="mt-3 min-h-11 rounded-full border border-rule-strong px-4 text-[0.9375rem] font-semibold hover:border-signal hover:text-signal"
+                >
                   Probe it anyway
                 </button>
               )}
             </div>
           ) : current.uses?.length ? (
             <>
-              <p className="mt-4 text-[0.8rem] text-ink-3">Used in</p>
-              <ul className="mt-1 space-y-1 text-[0.95rem]">
+              <p className="mt-4 text-[0.9375rem] text-ink-3">Used in</p>
+              <ul className="mt-1 space-y-1 text-[1.0625rem]">
                 {current.uses.map((u) => (
                   <li key={u} className="flex items-center gap-2">
                     <span className="h-1.5 w-1.5 rounded-full bg-copper" aria-hidden="true" />
@@ -199,46 +227,29 @@ export function Pinout() {
                   </li>
                 ))}
               </ul>
-              {related.size ? <p className="mt-4 text-[0.8rem] text-ink-3">Copper pins share a project with this one.</p> : null}
+              {related.size ? <p className="mt-4 text-[0.9375rem] text-ink-3">Copper pins share a project with this one.</p> : null}
             </>
           ) : (
-            <p className="mt-4 text-[0.92rem] text-ink-2">On the résumé. No write-up on this site yet.</p>
+            <p className="mt-4 text-[0.9375rem] text-ink-2">On the résumé. No write-up on this site yet.</p>
           )}
         </div>
-        <p className="mt-3 text-[0.8rem] text-ink-3">Hover a pin, or focus the chip and use the arrow keys.</p>
-      </div>
-
-      {/* Phones: the pin function table */}
-      <div className="space-y-8 md:hidden">
-        {ports.map((p) => (
-          <div key={p.id}>
-            <p className="flex items-baseline gap-2 border-b border-rule-strong pb-1.5">
-              <span className="mono text-[0.72rem] text-signal">{p.id}</span>
-              <span className="font-semibold">{p.label}</span>
-            </p>
-            <ul>
-              {p.pins.map((pin, i) => (
-                <li key={pin.name} className="flex items-baseline gap-3 border-b border-rule py-2 text-[0.92rem]">
-                  <span className="mono w-8 shrink-0 text-[0.68rem] text-ink-3">{p.id}{i}</span>
-                  <span className="w-28 shrink-0 font-medium">{pin.name}</span>
-                  <span className="min-w-0 text-[0.82rem] leading-snug text-ink-2">
-                    {pin.nc ? (
-                      probedNc ? (
-                        <span className="mono break-all text-[0.72rem] text-signal">{ncFlag}</span>
-                      ) : (
-                        <button type="button" className="min-h-8 underline underline-offset-2" onClick={() => setProbedNc(true)}>
-                          not connected. probe?
-                        </button>
-                      )
-                    ) : (
-                      pin.uses?.join(', ')
-                    )}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+        <div className="mt-3 flex items-center gap-3">
+          <p className="mr-auto text-[0.9375rem] text-ink-3">
+            <span className="cue-fine">Hover a pin, or focus the chip and use the arrow keys.</span>
+            <span className="cue-touch">Tap a pin, or step through them.</span>
+          </p>
+          <button
+            type="button"
+            className="btn-line md:hidden"
+            onClick={() => setSel((sel + pins.length - 1) % pins.length)}
+            aria-label="Previous pin"
+          >
+            ←
+          </button>
+          <button type="button" className="btn-line md:hidden" onClick={() => setSel((sel + 1) % pins.length)} aria-label="Next pin">
+            →
+          </button>
+        </div>
       </div>
     </div>
   );

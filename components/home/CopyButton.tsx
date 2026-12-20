@@ -20,7 +20,7 @@ export function CopyButton({ text, label, className, dark }: { text: string; lab
         }
       }}
       className={cn(
-        'inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-[0.9rem] font-semibold transition-[border-color,color,transform] active:scale-[0.97]',
+        'inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-[0.9375rem] font-semibold transition-[border-color,color,transform] active:scale-[0.97]',
         dark ? 'border-[var(--ch-uart)] bg-[var(--ch-uart)] text-[#0b1013] hover:bg-white hover:border-white' : 'border-rule-strong hover:border-ink',
         className,
       )}

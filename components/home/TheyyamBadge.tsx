@@ -76,7 +76,7 @@ export function TheyyamBadge() {
           <span className="sr-only">LDR</span>
         </button>
       </div>
-      <p className="mt-3 text-center text-[0.85rem] text-ink-2" aria-live="polite">
+      <p className="mt-3 text-center text-[0.9375rem] text-ink-2" aria-live="polite">
         {lit
           ? darkRoom && !covered
             ? 'Dark room: the BC547 is on and all four LEDs light. Switch to light to turn them off.'

@@ -15,7 +15,7 @@ type Props = {
 };
 
 const base =
-  'group/btn relative inline-flex min-h-11 items-center gap-2.5 rounded-full px-5 text-[0.95rem] font-semibold transition-[background-color,color,border-color,transform] duration-200 active:scale-[0.97]';
+  'group/btn relative inline-flex min-h-11 items-center gap-2.5 rounded-full px-5 text-[1.0625rem] font-semibold transition-[background-color,color,border-color,transform] duration-200 active:scale-[0.97]';
 const variants = {
   solid: 'bg-ink text-bg hover:bg-signal hover:text-signal-ink',
   line: 'border border-rule-strong text-ink hover:border-ink',
@@ -54,7 +54,7 @@ export function Tag({ children, tone = 'plain' }: { children: ReactNode; tone?: 
   return (
     <span
       className={cn(
-        'mono inline-flex items-center rounded-[3px] border px-1.5 py-0.5 text-[0.7rem] leading-none',
+        'mono inline-flex items-center rounded-[3px] border px-1.5 py-0.5 text-[0.75rem] leading-none',
         tone === 'signal' ? 'border-signal text-signal' : 'border-rule-strong text-ink-2',
       )}
     >

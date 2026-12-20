@@ -26,7 +26,7 @@ export const site = {
   links: {
     github: 'https://github.com/gautham-sai05',
     linkedin: 'https://www.linkedin.com/in/gautham-sai-b3781b205',
-    bi0s: 'https://bi0s.in',
+    bi0s: 'https://www.bi0shardware.in/',
     wiredVillage: 'https://thewiredvillage.com',
     source: 'https://github.com/gautham-sai05/gautham-sai05.github.io',
   },
@@ -165,7 +165,7 @@ export type Role = {
   /** Short tags that cycle in the live ticker. */
   ships: string[];
   href?: string;
-  photo?: { src: string; alt: string; width: number; height: number; caption: string; credit: string; creditHref: string };
+  photo?: { src: string; alt: string; width: number; height: number; caption?: string; credit: string; creditHref: string };
 };
 
 export const experience: Role[] = [
@@ -180,7 +180,7 @@ export const experience: Role[] = [
       'Mentor the team hands-on.',
     ],
     ships: ['custom PCBs', 'firmware', 'CTF infra', 'Vanguard', 'CompatrIoT', 'mentoring'],
-    href: 'https://bi0s.in',
+    href: 'https://www.bi0shardware.in/',
   },
   {
     org: 'The Wired Village',
@@ -198,7 +198,6 @@ export const experience: Role[] = [
       alt: 'A full room of players at laptops with badges and boards on the tables, at CODE BLUE 2026',
       width: 1400,
       height: 1091,
-      caption: 'Players working on badges at CODE BLUE 2026.',
       credit: 'Photo: The Wired Village',
       creditHref: 'https://thewiredvillage.com',
     },
