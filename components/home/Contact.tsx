@@ -17,7 +17,7 @@ export function Contact() {
   return (
     <Section
       id="contact"
-      n="8"
+      n="7"
       title="Contact"
       band="instrument"
       note="Roles, talks, collaborations, CTF hardware. Email is quickest."

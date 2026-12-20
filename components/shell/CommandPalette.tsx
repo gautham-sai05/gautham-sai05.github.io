@@ -187,7 +187,7 @@ export function CommandPalette() {
           aria-activedescendant={filtered[sel] ? `cmd-${filtered[sel].id}` : undefined}
           aria-label="Search sections, projects and commands"
           placeholder="Jump to a section, a project, or type whoami"
-          className="h-14 w-full bg-transparent text-[1rem] outline-none placeholder:text-ink-3"
+          className="h-14 w-full bg-transparent text-[1.0625rem] outline-none placeholder:text-ink-3"
         />
         <button type="button" onClick={close} className="flex min-h-11 min-w-11 items-center justify-center text-ink-3 hover:text-ink" aria-label="Close">
           <Icon name="close" />
@@ -202,7 +202,7 @@ export function CommandPalette() {
 
       <ul id="cmd-list" role="listbox" aria-label="Results" className="max-h-[min(60vh,26rem)] overflow-y-auto overscroll-contain p-2">
         {filtered.length === 0 ? (
-          <li className="px-3 py-6 text-center text-sm text-ink-3">Nothing matches. Press Enter to run it as a command anyway.</li>
+          <li className="px-3 py-6 text-center text-[0.9375rem] text-ink-3">Nothing matches. Press Enter to run it as a command anyway.</li>
         ) : null}
         {filtered.map((item, i) => {
           const header = item.group !== lastGroup ? item.group : null;

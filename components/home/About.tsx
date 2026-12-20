@@ -5,7 +5,7 @@ import { PathTimeline } from './PathTimeline';
 
 export function About() {
   return (
-    <Section id="about" n="1" title="About" note="The short version." hint="Scroll: the signal runs down the path">
+    <Section id="about" n="1" title="About">
       <div className="grid gap-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:gap-16">
         <div className="xl:sticky xl:top-24 xl:self-start">
           <div className="space-y-4">

@@ -63,6 +63,7 @@ export function ThemeToggle({ className }: { className?: string }) {
   return (
     <button
       ref={btn}
+      data-magnetic
       type="button"
       role="switch"
       aria-checked={dark}

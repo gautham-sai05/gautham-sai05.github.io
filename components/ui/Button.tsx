@@ -34,6 +34,7 @@ export function Button({ href, children, variant = 'solid', magnetic, external, 
   const el =
     external || download || href.startsWith('mailto:') ? (
       <a
+        data-magnetic
         href={href}
         className={cls}
         {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
@@ -42,7 +43,7 @@ export function Button({ href, children, variant = 'solid', magnetic, external, 
         {inner}
       </a>
     ) : (
-      <Link href={href} className={cls}>
+      <Link href={href} className={cls} data-magnetic>
         {inner}
       </Link>
     );

@@ -77,7 +77,7 @@ export function HardFault() {
           </div>
         ))}
       </dl>
-      <p className="mt-5 text-[1rem]">This page was not found. The core stopped here.</p>
+      <p className="mt-5 text-[1.0625rem]">This page was not found. The core stopped here.</p>
       <div className="mt-5 flex flex-wrap gap-3">
         <Link
           href="/"

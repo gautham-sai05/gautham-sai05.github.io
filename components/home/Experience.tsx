@@ -26,8 +26,8 @@ export function Experience() {
                     r.org
                   )}
                 </h3>
-                <p className="mt-2 text-[1.02rem] font-semibold text-ink-2">{r.role}</p>
-                <ul className="mt-5 space-y-2 text-[1rem] leading-snug">
+                <p className="mt-2 text-[1.0625rem] font-semibold text-ink-2">{r.role}</p>
+                <ul className="mt-5 space-y-2 text-[1.0625rem] leading-snug">
                   {r.points.map((p) => (
                     <li key={p} className="flex gap-3">
                       <span className="mt-[0.6rem] h-px w-3 shrink-0 bg-signal" aria-hidden="true" />

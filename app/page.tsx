@@ -3,11 +3,9 @@ import { About } from '@/components/home/About';
 import { Work } from '@/components/home/Work';
 import { Talks } from '@/components/home/Talks';
 import { Experience } from '@/components/home/Experience';
-import { Publication } from '@/components/home/Publication';
 import { Skills } from '@/components/home/Skills';
 import { Recognition } from '@/components/home/Recognition';
 import { Contact } from '@/components/home/Contact';
-import { BusMarquee } from '@/components/scroll/BusMarquee';
 
 export default function Home() {
   return (
@@ -15,10 +13,8 @@ export default function Home() {
       <Hero />
       <About />
       <Work />
-      <BusMarquee />
       <Talks />
       <Experience />
-      <Publication />
       <Skills />
       <Recognition />
       <Contact />

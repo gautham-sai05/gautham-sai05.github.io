@@ -32,7 +32,7 @@ function BenchRow({ item, big }: { item: (typeof bench)[number]; big?: boolean }
   const inner = (
     <>
       <span className="flex items-baseline gap-3">
-        <span className={big ? 'wide text-[1.35rem] font-[750]' : 'text-[1.05rem] font-semibold'}>{item.name}</span>
+        <span className={big ? 'wide text-[1.375rem] font-[750]' : 'text-[1.0625rem] font-semibold'}>{item.name}</span>
         {item.role ? <span className="text-[0.9375rem] text-ink-3">{item.role}</span> : null}
         {item.href ? <Icon name="out" size={14} className="ml-auto shrink-0 text-ink-3 transition-[color,transform] group-hover/b:-translate-y-0.5 group-hover/b:translate-x-0.5 group-hover/b:text-signal" /> : null}
       </span>

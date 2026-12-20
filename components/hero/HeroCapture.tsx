@@ -414,9 +414,17 @@ function Decodes({ ch, color, active, kind }: { ch: DigitalChannel; color: strin
  * The headline. Each letter is a decoded UART byte: it "arrives" when the
  * sweep passes its stop bit, and lights up when the probe is on its byte.
  */
+const GLYPHS = '0123456789ABCDEF01';
+
 export function DecodedName({ className }: { className?: string }) {
   const [active, setActive] = useState(-1);
   const [run, setRun] = useState(0);
+  // ms since the current decode started; Infinity = fully decoded (also the server render).
+  const [elapsed, setElapsed] = useState(Infinity);
+  const [glitch, setGlitch] = useState(0);
+  const pokes = useRef(0);
+  const busy = useRef(false);
+
   useEffect(() => {
     const onChar = (e: Event) => setActive((e as CustomEvent<number>).detail);
     const onRerun = () => setRun((r) => r + 1);
@@ -428,26 +436,60 @@ export function DecodedName({ className }: { className?: string }) {
     };
   }, []);
 
+  // Scramble: each letter shows hex glyphs until the UART frame carrying it has been sent.
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const start = performance.now();
+    busy.current = true;
+    let id = 0;
+    const tick = () => {
+      const t = performance.now() - start;
+      if (t > SWEEP_MS + 200) {
+        setElapsed(Infinity);
+        busy.current = false;
+        return;
+      }
+      setElapsed(t);
+      id = window.setTimeout(tick, 55);
+    };
+    tick();
+    return () => window.clearTimeout(id);
+  }, [run]);
+
+  const redecode = () => {
+    if (!busy.current) setRun((r) => r + 1);
+  };
+  const poke = () => {
+    pokes.current += 1;
+    if (pokes.current % 3 === 0) redecode();
+    else setGlitch((g) => g + 1);
+  };
+
   const { uart } = capture;
   const words = HERO_TEXT.split(' ');
   let idx = 0;
   return (
-    <h1 className={className}>
+    <h1 className={className} onPointerEnter={(e) => e.pointerType === 'mouse' && redecode()} onClick={poke} data-glitch={glitch % 2 ? 'a' : glitch ? 'b' : undefined}>
       <span className="sr-only">Gautham Sai</span>
-      <span aria-hidden="true" key={run}>
+      <span aria-hidden="true" key={run} className="inline-block">
         {words.map((w, wi) => {
           const letters = [...w].map((ch, li) => {
             const i = idx++;
             const a = uart.annotations[i];
             const t = bitToFrac(uart, a.end) * SWEEP_MS;
+            const ready = elapsed >= t;
+            const shown = ch === ch.toUpperCase() && li > 0 ? ch.toLowerCase() : ch;
             return (
               <span
                 key={li}
                 data-active={active === i}
-                className="decoded-letter inline-block transition-colors duration-150 data-[active=true]:text-signal"
+                className="decoded-letter relative inline-block transition-colors duration-150 data-[active=true]:text-signal"
                 style={{ animationDelay: `${Math.round(t)}ms` }}
               >
-                {ch === ch.toUpperCase() && li > 0 ? ch.toLowerCase() : ch}
+                <span style={{ visibility: ready ? undefined : 'hidden' }}>{shown}</span>
+                {ready ? null : (
+                  <span className="absolute inset-0 text-center text-ink-3">{GLYPHS[(i * 7 + Math.floor(elapsed / 55)) % GLYPHS.length]}</span>
+                )}
               </span>
             );
           });

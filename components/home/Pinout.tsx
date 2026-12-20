@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ncFlag, ports, type Pin, type Port } from '@/content/site';
 import { cn } from '@/lib/cn';
 
@@ -42,6 +42,33 @@ export function Pinout() {
   const [sel, setSel] = useState(2); // UART, a good first pin
   const [probedNc, setProbedNc] = useState(false);
   const refs = useRef<(SVGGElement | null)[]>([]);
+  const box = useRef<HTMLDivElement>(null);
+  // Boot: on first view the pins light in order, port by port, then settle.
+  const [boot, setBoot] = useState(-1);
+  const [protest, setProtest] = useState(0);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let id = 0;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        let n = 0;
+        const step = () => {
+          setBoot(n);
+          n += 1;
+          if (n <= pins.length + 4) id = window.setTimeout(step, 32);
+          else setBoot(-1);
+        };
+        step();
+      },
+      { threshold: 0.45 },
+    );
+    io.observe(el);
+    return () => (io.disconnect(), window.clearTimeout(id));
+  }, [pins.length]);
+  const probeNc = () => (setProbedNc(true), setProtest((p) => p + 1));
   const current = pins[sel];
 
   const related = useMemo(() => {
@@ -60,7 +87,7 @@ export function Pinout() {
     else if (['ArrowUp', 'ArrowLeft'].includes(e.key)) (e.preventDefault(), move(i - 1));
     else if (e.key === 'Home') (e.preventDefault(), move(0));
     else if (e.key === 'End') (e.preventDefault(), move(pins.length - 1));
-    else if ((e.key === 'Enter' || e.key === ' ') && pins[i].nc) (e.preventDefault(), setProbedNc(true));
+    else if ((e.key === 'Enter' || e.key === ' ') && pins[i].nc) (e.preventDefault(), probeNc());
   };
 
   const chip = (compact: boolean) => (
@@ -85,10 +112,10 @@ export function Pinout() {
       >
         {compact ? (current.nc ? 'NC' : current.name.toUpperCase()) : 'GAUTHAM SAI'}
       </text>
-      <text x={C} y={CY + 12} textAnchor="middle" fill="#8a9496" opacity="0.7" fontSize="11" fontFamily="var(--font-mono)">
+      <text x={C} y={CY + 12} textAnchor="middle" fill="#8a9496" opacity="0.7" fontSize="13.5" fontFamily="var(--font-mono)">
         HWSEC-40 QFP
       </text>
-      <text x={C} y={CY + 30} textAnchor="middle" fill="#8a9496" opacity="0.5" fontSize="10" fontFamily="var(--font-mono)">
+      <text x={C} y={CY + 30} textAnchor="middle" fill="#8a9496" opacity="0.5" fontSize="13.5" fontFamily="var(--font-mono)">
         KL 2024
       </text>
       {/* port labels inside the body edges */}
@@ -108,7 +135,7 @@ export function Pinout() {
             textAnchor="middle"
             fill="#8a9496"
             opacity="0.55"
-            fontSize="10"
+            fontSize="13.5"
             fontFamily="var(--font-mono)"
           >
             {p.id} {p.label.toLowerCase()}
@@ -117,7 +144,8 @@ export function Pinout() {
       })}
 
       {pins.map((p, i) => {
-        const on = i === sel;
+        const lit = boot >= 0 && i <= boot && i > boot - 4;
+        const on = i === sel || lit;
         const rel = related.has(p.key);
         const horiz = p.side === 'left' || p.side === 'right';
         const dir = p.side === 'left' || p.side === 'top' ? -1 : 1;
@@ -140,9 +168,10 @@ export function Pinout() {
             aria-pressed={on}
             onMouseEnter={() => !compact && setSel(i)}
             onFocus={() => setSel(i)}
-            onClick={() => (setSel(i), p.nc && setProbedNc(true))}
+            onClick={() => (setSel(i), p.nc && probeNc())}
             onKeyDown={(e) => onKey(e, i)}
-            className="cursor-pointer outline-none [&:focus-visible>rect:first-child]:stroke-signal"
+            className={cn('pin cursor-pointer outline-none [&:focus-visible>rect:first-child]:stroke-signal', lit && 'pin-lit')}
+            data-protest={p.nc && protest ? (protest % 2 ? 'a' : 'b') : undefined}
           >
             <rect
               x={leg.x}
@@ -183,7 +212,7 @@ export function Pinout() {
   );
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-center">
+    <div ref={box} className="grid gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-center">
       <div className="mx-auto w-full max-w-[20rem] md:hidden">{chip(true)}</div>
       <div className="hidden md:block">{chip(false)}</div>
 
@@ -209,7 +238,7 @@ export function Pinout() {
               ) : (
                 <button
                   type="button"
-                  onClick={() => setProbedNc(true)}
+                  onClick={() => probeNc()}
                   className="mt-3 min-h-11 rounded-full border border-rule-strong px-4 text-[0.9375rem] font-semibold hover:border-signal hover:text-signal"
                 >
                   Probe it anyway

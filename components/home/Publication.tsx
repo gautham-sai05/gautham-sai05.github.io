@@ -1,17 +1,15 @@
 import Link from 'next/link';
 import { publication as pub } from '@/content/site';
-import { Section } from '@/components/ui/Section';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { CopyButton } from './CopyButton';
 
-export function Publication() {
+export function PublicationRow() {
   const cite = `${pub.authors.join(', ')}, "${pub.title}," in ${pub.venue}, ${pub.publisher}, ${pub.year}, doi: ${pub.doi}.`;
   return (
-    <Section id="publication" n="5" title="Publication" note="Peer-reviewed, IEEE.">
-      <article className="pass-3d relative rounded-[8px] border border-rule bg-bg-2 p-6 shadow-[var(--shadow-1)] md:p-9">
+      <article id="publication" className="relative scroll-mt-24 rounded-[8px] border border-rule bg-bg-2 p-6 shadow-[var(--shadow-1)] md:p-8">
         <p className="mono text-[0.75rem] text-ink-3">
-          IEEE IDCIoT {pub.year} <span className="text-signal">doi:{pub.doi}</span>
+          Paper · IEEE IDCIoT {pub.year} <span className="text-signal">doi:{pub.doi}</span>
         </p>
         <h3 className="h3-title mt-3 max-w-[40ch]">
           {pub.title}
@@ -35,6 +33,5 @@ export function Publication() {
           </Link>
         </div>
       </article>
-    </Section>
   );
 }

@@ -306,7 +306,7 @@ export function ProjectIndex({ entries }: { entries: Entry[] }) {
           return (
             <section key={g.id} aria-labelledby={`pj-${g.id}`} className="mt-12 first:mt-10">
               <div ref={reg(`h-${g.id}`)} className="flex items-baseline justify-between gap-4 border-b border-rule-strong pb-3">
-                <h2 id={`pj-${g.id}`} className="wide text-[1.05rem] font-[720]">
+                <h2 id={`pj-${g.id}`} className="wide text-[1.0625rem] font-[720]">
                   {g.title}
                 </h2>
                 <p className="mono text-[0.75rem] text-ink-3">{g.note}</p>

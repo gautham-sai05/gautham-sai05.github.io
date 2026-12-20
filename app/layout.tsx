@@ -9,6 +9,8 @@ import { StatusBar } from '@/components/shell/StatusBar';
 import { ScrollProgress } from '@/components/scroll/ScrollProgress';
 import { LightsOff } from '@/components/fun/LightsOff';
 import { BandLife } from '@/components/scroll/BandLife';
+import { PageTrace } from '@/components/scroll/PageTrace';
+import { MagneticLayer } from '@/components/fx/Magnetic';
 
 const sans = Archivo({
   subsets: ['latin'],
@@ -80,7 +82,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <a
           href="#main"
-          className="fixed left-3 top-3 z-50 -translate-y-24 rounded-full bg-ink px-4 py-2.5 text-sm font-semibold text-bg transition-transform focus:translate-y-0"
+          className="fixed left-3 top-3 z-50 -translate-y-24 rounded-full bg-ink px-4 py-2.5 text-[0.9375rem] font-semibold text-bg transition-transform focus:translate-y-0"
         >
           Skip to content
         </a>
@@ -94,6 +96,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ScrollProgress />
         <LightsOff />
         <BandLife />
+        <PageTrace />
+        <MagneticLayer />
       </body>
     </html>
   );

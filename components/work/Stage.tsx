@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Project } from '@/content/projects';
 import { Icon } from '@/components/ui/Icon';
 import { RfResults } from '@/components/work/RfResults';
@@ -178,7 +178,7 @@ function Img({
   );
 }
 
-function Dots({ list, active, onPick, hidden }: { list: Spot[]; active: number; onPick: (i: number) => void; hidden?: boolean }) {
+function Dots({ list, active, onPick, onFire, hidden }: { list: Spot[]; active: number; onPick: (i: number) => void; onFire?: (i: number) => void; hidden?: boolean }) {
   return (
     <>
       {list.map((s, i) => (
@@ -191,7 +191,7 @@ function Dots({ list, active, onPick, hidden }: { list: Spot[]; active: number; 
           style={{ left: `${s.x}%`, top: `${s.y}%`, visibility: hidden ? 'hidden' : undefined }}
           onMouseEnter={() => onPick(i)}
           onFocus={() => onPick(i)}
-          onClick={() => onPick(i)}
+          onClick={() => (onPick(i), onFire?.(i))}
           aria-label={s.name}
         >
           <span className="hot-label" aria-hidden="true">
@@ -215,12 +215,29 @@ function Box({ ratio, children }: { ratio: string; children: ReactNode }) {
 
 function HotspotPlay({ p }: { p: Project }) {
   const [on, setOn] = useState(0);
+  const [fire, setFire] = useState<{ i: number; n: number } | null>(null);
   const c = p.cover!;
   return (
     <Box ratio={`${c.width} / ${c.height}`}>
       <Img src={c.src} alt={c.alt} w={c.width} h={c.height} className="absolute inset-0 h-full w-full object-contain" />
-      <Dots list={spots[p.slug] ?? []} active={on} onPick={setOn} />
+      {fire ? <Packet key={fire.n} to={spots[p.slug][fire.i]} /> : null}
+      <Dots list={spots[p.slug] ?? []} active={on} onPick={setOn} onFire={p.slug === 'compatriot-v3' ? (i) => setFire((f) => ({ i, n: (f?.n ?? 0) + 1 })) : undefined} />
     </Box>
+  );
+}
+
+/** Click a part: a frame leaves the STM32 and runs to it along the board. */
+function Packet({ to }: { to: Spot }) {
+  if (typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+  const from = { x: 43, y: 47 };
+  const d = `M${from.x} ${from.y} L${(from.x + to.x) / 2} ${from.y} L${to.x} ${to.y}`;
+  return (
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
+      <path d={d} fill="none" stroke="var(--signal)" strokeWidth="1" strokeDasharray="4 3" opacity="0.8" vectorEffect="non-scaling-stroke" />
+      <rect x="-1.4" y="-1" width="2.8" height="2" rx="0.4" fill="var(--signal)">
+        <animateMotion dur="0.7s" fill="freeze" calcMode="spline" keyTimes="0;1" keyPoints="0;1" keySplines="0.23 1 0.32 1" path={d} />
+      </rect>
+    </svg>
   );
 }
 
@@ -286,11 +303,41 @@ function CapturePlay({ p }: { p: Project }) {
   );
 }
 
+const screens = ['home-screen', 'main-menu', 'radio-chat', 'peerdrop', 'game-menu', 'music-player'];
+
+/** The badge's display, alive: cycles the real UI captures with a short boot wipe. */
+function BadgeScreen({ paused }: { paused: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [i, setI] = useState(0);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!seen || paused || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = window.setInterval(() => setI((n) => (n + 1) % screens.length), 2400);
+    return () => window.clearInterval(id);
+  }, [seen, paused]);
+  return (
+    <div ref={ref} className="vg-screen" aria-hidden="true">
+      {seen ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={i} src={`/images/vanguard-badge/ui/${screens[i]}.webp`} alt="" width={720} height={541} decoding="async" className="vg-boot" />
+      ) : null}
+    </div>
+  );
+}
+
 function XrayPlay() {
   const face = useRef<HTMLDivElement>(null);
   const [back, setBack] = useState(false);
   const [lens, setLens] = useState(false);
   const [on, setOn] = useState(1);
+  const [wob, setWob] = useState(0);
 
   const move = (e: React.PointerEvent) => {
     const f = face.current;
@@ -309,7 +356,13 @@ function XrayPlay() {
     <div className="stage-fit flex-col gap-3">
       <div className="xr-persp w-[min(100%,26rem)]" onPointerMove={move} onPointerLeave={() => setLens(false)}>
         <div className="xr-card" data-back={back || undefined}>
-          <div ref={face} className="xr-face" data-lens={lens || undefined}>
+          <div
+            ref={face}
+            className="xr-face"
+            data-lens={lens || undefined}
+            data-wob={wob ? (wob % 2 ? 'a' : 'b') : undefined}
+            onPointerDown={() => setWob((w) => w + 1)}
+          >
             <Img
               src="/images/vanguard-badge/cutout.webp"
               alt="Vanguard badge, front: black PCB shaped like a fighter craft, with a colour display, a spring antenna, a red joystick and buttons"
@@ -317,6 +370,7 @@ function XrayPlay() {
               h={1144}
               className="absolute inset-0 h-full w-full object-contain"
             />
+            <BadgeScreen paused={lens} />
             <div className="xr-copper" aria-hidden="true">
               <Img src="/images/vanguard-badge/xray-bcu.webp" alt="" w={1400} h={1340} className="h-full w-full" />
             </div>

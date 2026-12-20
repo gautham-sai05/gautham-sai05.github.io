@@ -239,12 +239,12 @@ export const projects: Project[] = [
     figure: 'can',
     channel: 'can',
     links: [{ label: 'Source on GitHub', href: 'https://github.com/gautham-sai05/CAN-Bus-Communication-Security-Toolkit' }],
-    cover: { src: '/images/can/signal.webp', alt: 'Logic analyser view of SPI traffic with decoded bytes', width: 796, height: 384, caption: 'Signal view: SPI between Nano and MCP2515, decoded.', kind: 'real' },
+    cover: { src: '/images/can/circuit.webp', alt: 'Wiring diagram: two Arduino Nanos each wired over SPI to an MCP2515 CAN module, the modules joined by CANH and CANL', width: 1021, height: 389, caption: 'Wiring: Nano to MCP2515 over SPI, modules joined on CANH and CANL.', kind: 'real', onWhite: true },
     gallery: [
       { src: '/images/can/menu.webp', alt: 'Serial menu of the tool node offering sniffing, denial of service and injection', width: 518, height: 173, caption: 'Tool node menu.', kind: 'real', onWhite: true },
       { src: '/images/can/sniffer.webp', alt: 'Serial monitor output of the sniffer mode listing received CAN packets', width: 501, height: 308, caption: 'Sniffer output.', kind: 'real', onWhite: true },
       { src: '/images/can/dos.webp', alt: 'Serial monitor output showing denial of service in process', width: 357, height: 179, caption: 'DoS output.', kind: 'real', onWhite: true },
-      { src: '/images/can/circuit.webp', alt: 'Wiring diagram: two Arduino Nanos each wired over SPI to an MCP2515 CAN module, the modules joined by CANH and CANL', width: 1021, height: 389, caption: 'Wiring: Nano to MCP2515 over SPI, modules joined on CANH and CANL.', kind: 'real', onWhite: true },
+      { src: '/images/can/signal.webp', alt: 'Logic analyser view of SPI traffic with decoded bytes', width: 796, height: 384, caption: 'Signal view: SPI between Nano and MCP2515, decoded.', kind: 'real' },
     ],
   },
   {

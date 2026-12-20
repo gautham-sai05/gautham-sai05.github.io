@@ -3,12 +3,12 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getProject, projects } from '@/content/projects';
 import { site } from '@/content/site';
-import { SpecTable } from '@/components/ui/SpecTable';
-import { Tilt } from '@/components/ui/Tilt';
 import { Icon } from '@/components/ui/Icon';
 import { Reveal } from '@/components/ui/Reveal';
 import { RfResults } from '@/components/work/RfResults';
-import { ProjectImage } from '@/components/ui/ProjectImage';
+import { SpecCount } from '@/components/projects/SpecCount';
+import { Shot, ShotsProvider } from '@/components/projects/Shots';
+import { ReadingProgress, SectionIndex } from '@/components/projects/ReadingRail';
 
 export const dynamicParams = false;
 
@@ -36,8 +36,26 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const prev = projects[(i - 1 + projects.length) % projects.length];
   const next = projects[(i + 1) % projects.length];
 
+  const lead = p.lead ?? p.cover;
+  const gallery = p.gallery?.length ? (p.lead && p.cover ? [p.cover, ...p.gallery] : p.gallery) : [];
+  const screens = p.screens ?? [];
+  const images = [...(lead ? [lead] : []), ...gallery, ...screens];
+  const g0 = lead ? 1 : 0;
+  const s0 = g0 + gallery.length;
+
+  const toc = [
+    { id: 'parts', label: 'Parts and numbers' },
+    { id: 'did', label: 'What I did' },
+    ...(p.sections ?? []).map((s) => ({ id: sectionId(s.heading), label: s.heading })),
+    ...(gallery.length ? [{ id: 'images', label: 'Images' }] : []),
+    ...(screens.length ? [{ id: 'screens', label: 'On the screen' }] : []),
+    ...(p.links?.length ? [{ id: 'links', label: 'Links' }] : []),
+  ];
+
   return (
     <article className="pb-24 pt-24 md:pt-28">
+      <ReadingProgress />
+      <ShotsProvider images={images}>
       <div className="shell">
         <Link href="/#work" className="group inline-flex min-h-11 items-center gap-2 text-[0.9375rem] text-ink-2 hover:text-ink">
           <Icon name="arrow" className="rotate-180 transition-transform group-hover:-translate-x-1" />
@@ -61,29 +79,28 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
         <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           <div data-band="instrument" className="lead-stage pass-3d rounded-[8px] p-3 sm:p-5">
-            <Tilt max={4}>
-              {(p.lead ?? p.cover) ? (
-                <ProjectImage img={(p.lead ?? p.cover)!} n="1" eager />
-              ) : (
-                <div className="p-2 sm:p-6">
-                  <RfResults />
-                </div>
-              )}
-            </Tilt>
+            {lead ? (
+              <Shot index={0} eager />
+            ) : (
+              <div className="p-2 sm:p-6">
+                <RfResults />
+              </div>
+            )}
           </div>
           <section aria-labelledby="parts">
-            <h2 id="parts" className="sub-head">
+            <h2 id="parts" className="sub-head scroll-mt-28">
               Parts and numbers
             </h2>
-            <SpecTable specs={p.specs} className="mt-4" />
+            <SpecCount specs={p.specs} className="mt-4" />
           </section>
         </div>
 
-        <div className="mt-16 grid gap-12 ">
-          <h2 className="sub-head">What I did</h2>
+        <div className="mt-16 grid gap-12 lg:grid-cols-[minmax(0,1fr)_13rem] lg:gap-x-16">
+        <div className="grid min-w-0 gap-12">
+          <h2 id="did" className="sub-head scroll-mt-28">What I did</h2>
           <ol className="max-w-[62ch] space-y-4">
             {p.did.map((d, k) => (
-              <Reveal as="li" key={k} delay={k * 60} className="flex gap-4 text-[1.08rem] leading-snug">
+              <Reveal as="li" key={k} delay={k * 60} className="flex gap-4 text-[1.0625rem] leading-snug">
                 <span className="mono tnum mt-1 shrink-0 text-[0.75rem] text-signal">{String(k + 1).padStart(2, '0')}</span>
                 <span>{d}</span>
               </Reveal>
@@ -91,18 +108,17 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </ol>
 
           {p.sections?.map((s) => (
-            <SectionBlock key={s.heading} heading={s.heading} body={s.body} points={s.points} />
+            <SectionBlock key={s.heading} id={sectionId(s.heading)} heading={s.heading} body={s.body} points={s.points} />
           ))}
 
-          {p.gallery?.length ? (
+          {gallery.length ? (
             <>
-              <h2 className="sub-head">Images</h2>
+              <h2 id="images" className="sub-head scroll-mt-28">Images</h2>
               <div className="grid gap-8 sm:grid-cols-2">
-                {(p.lead && p.cover ? [p.cover, ...p.gallery] : p.gallery).map((g, k, arr) => (
-                  <ProjectImage
+                {gallery.map((g, k, arr) => (
+                  <Shot
                     key={g.src}
-                    img={g}
-                    n={`${k + 2}`}
+                    index={g0 + k}
                     className={arr.length === 1 || (k === arr.length - 1 && k % 2 === 0) ? 'sm:col-span-2' : undefined}
                   />
                 ))}
@@ -110,12 +126,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             </>
           ) : null}
 
-          {p.screens?.length ? (
+          {screens.length ? (
             <>
-              <h2 className="sub-head">On the screen</h2>
+              <h2 id="screens" className="sub-head scroll-mt-28">On the screen</h2>
               <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-                {p.screens.map((g) => (
-                  <ProjectImage key={g.src} img={g} />
+                {screens.map((g, k) => (
+                  <Shot key={g.src} index={s0 + k} />
                 ))}
               </div>
             </>
@@ -123,7 +139,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
           {p.links?.length ? (
             <>
-              <h2 className="sub-head">Links</h2>
+              <h2 id="links" className="sub-head scroll-mt-28">Links</h2>
               <ul className="flex flex-wrap gap-3">
                 {p.links.map((l) => (
                   <li key={l.href}>
@@ -142,6 +158,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             </>
           ) : null}
         </div>
+        <aside className="hidden lg:block">
+          <SectionIndex items={toc} />
+        </aside>
+        </div>
 
         <nav aria-label="More projects" className="mt-24 grid gap-4 border-t border-rule-strong pt-6 sm:grid-cols-2">
           <Link href={`/projects/${prev.slug}/`} className="group flex min-h-11 flex-col py-2">
@@ -154,15 +174,20 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </Link>
         </nav>
       </div>
+      </ShotsProvider>
     </article>
   );
 }
 
-function SectionBlock({ heading, body, points }: { heading: string; body?: string; points?: string[] }) {
+function sectionId(heading: string) {
+  return `s-${heading.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+}
+
+function SectionBlock({ id, heading, body, points }: { id: string; heading: string; body?: string; points?: string[] }) {
   return (
     <>
-      <h2 className="sub-head">{heading}</h2>
-      <div className="max-w-[62ch] text-[1.05rem] leading-snug">
+      <h2 id={id} className="sub-head scroll-mt-28">{heading}</h2>
+      <div className="max-w-[62ch] text-[1.0625rem] leading-snug">
         {body ? <p>{body}</p> : null}
         {points?.length ? (
           <ul className="mt-2 space-y-2">
