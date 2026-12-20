@@ -1,11 +1,12 @@
 'use client';
 
-import Link from 'next/link';
+import { TransitionLink as Link } from '@/components/fx/transition/TransitionLink';
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Project } from '@/content/projects';
 import { Icon } from '@/components/ui/Icon';
 import { RfResults } from '@/components/work/RfResults';
 import { PlayableBadge } from '@/components/work/badge/PlayableBadge';
+import bs from '@/components/work/badge/PlayableBadge.module.css';
 import { cn } from '@/lib/cn';
 
 /**
@@ -28,11 +29,10 @@ const spots: Record<string, Spot[]> = {
   ],
   front: [
     { x: 48, y: 9, name: 'LoRa antenna', value: '' },
-    { x: 67, y: 54, name: 'Display', value: '' },
   ],
   back: [
-    { x: 50, y: 25, name: 'LoRa module', value: '' },
-    { x: 72, y: 58, name: 'ESP32-S3', value: '' },
+    { x: 50, y: 28, name: 'LoRa module', value: '' },
+    { x: 74, y: 62, name: 'ESP32-S3', value: '' },
   ],
 };
 
@@ -48,7 +48,7 @@ const motors = [
 // [pointer wording, touch wording]
 const cues: Record<string, [string, string]> = {
   'compatriot-v3': ['Point at the parts', 'Tap the parts'],
-  'vanguard-badge': ['Point at it to x-ray, then turn it over', 'Tap the parts, then turn it over'],
+  'vanguard-badge': ['Play it, x-ray it, then turn it over', 'Play it, x-ray it, then turn it over'],
   'can-bus-security-toolkit': ['Switch captures', 'Switch captures'],
   'rf-fingerprinting': ['Hover to rerun the test', 'Tap to rerun the test'],
   'smart-anti-tremor-glove': ['Hover to run the motors', 'Tap to run the motors'],
@@ -60,6 +60,8 @@ export function Stage({ p, index, total }: { p: Project; index: number; total: n
 
   const onMove = (e: React.PointerEvent) => {
     if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // A playable badge holds still under the pointer and while it has focus.
+    if ((e.target as HTMLElement).closest('[data-vgctl], .vg-screen') || document.activeElement?.closest('[data-vgctl]')) return onLeave();
     const el = tilt.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
@@ -113,7 +115,7 @@ export function Stage({ p, index, total }: { p: Project; index: number; total: n
           {p.year}
           {p.role ? <> / {p.role}</> : null}
         </p>
-        <h3 id={`st-${p.slug}`} className="h3-title mt-3">
+        <h3 id={`st-${p.slug}`} className="h3-title mt-3" data-vt="title">
           <Link href={`/projects/${p.slug}/`} className="transition-colors duration-200 hover:text-signal">
             {p.title}
           </Link>
@@ -267,16 +269,16 @@ function ResultsPlay() {
 }
 
 function CapturePlay({ p }: { p: Project }) {
-  const pick = ['signal', 'sniffer', 'dos'];
+  const pick = ['circuit', 'signal', 'sniffer', 'dos'];
   const all = [p.cover!, ...(p.gallery ?? [])];
   const shots = pick.map((k) => all.find((g) => g.src.includes(`/${k}.`))!).filter(Boolean);
-  const names = ['Bus', 'Sniffer', 'DoS'];
+  const names = ['Circuit', 'Bus', 'Sniffer', 'DoS'];
   const [i, setI] = useState(0);
   return (
     <div className="stage-fit flex-col gap-4">
       <div className="term relative aspect-[16/10] w-full">
         <span className="term-bar mono" aria-hidden="true">
-          <span>{['logic analyser', 'serial: sniffer', 'serial: dos'][i]}</span>
+          <span>{['wiring', 'logic analyser', 'serial: sniffer', 'serial: dos'][i]}</span>
         </span>
         <div className="relative flex-1">
           {shots.map((s, k) => (
@@ -304,41 +306,17 @@ function CapturePlay({ p }: { p: Project }) {
 }
 
 function XrayPlay() {
-  const face = useRef<HTMLDivElement>(null);
   const [back, setBack] = useState(false);
-  const [lens, setLens] = useState(false);
-  const [on, setOn] = useState(1);
+  const [xray, setXray] = useState(false);
+  const [play, setPlay] = useState(false);
+  const [on, setOn] = useState(0);
   const [wob, setWob] = useState(0);
-
-  const move = (e: React.PointerEvent) => {
-    const f = face.current;
-    if (!f || back) return;
-    // The playable buttons keep the photo visible under the finger.
-    if ((e.target as HTMLElement).closest('[data-vgctl]')) {
-      if (lens) setLens(false);
-      return;
-    }
-    const r = f.getBoundingClientRect();
-    const x = ((e.clientX - r.left) / r.width) * 100;
-    const y = ((e.clientY - r.top) / r.height) * 100;
-    f.style.setProperty('--lx', `${x}%`);
-    f.style.setProperty('--ly', `${y}%`);
-    f.style.setProperty('--xx', `${(x - 0.9) / 0.974}%`);
-    f.style.setProperty('--xy', `${(y - 19.9) / 0.795}%`);
-    if (!lens) setLens(true);
-  };
 
   return (
     <div className="stage-fit flex-col gap-3">
-      <div className="xr-persp w-[min(100%,26rem)]" onPointerMove={move} onPointerLeave={() => setLens(false)}>
+      <div className="xr-persp w-[min(100%,26rem)]">
         <div className="xr-card" data-back={back || undefined}>
-          <div
-            ref={face}
-            className="xr-face"
-            data-lens={lens || undefined}
-            data-wob={wob ? (wob % 2 ? 'a' : 'b') : undefined}
-            onPointerDown={() => setWob((w) => w + 1)}
-          >
+          <div className="xr-face" data-wob={wob ? (wob % 2 ? 'a' : 'b') : undefined} onPointerDown={() => setWob((w) => w + 1)}>
             <Img
               src="/images/vanguard-badge/cutout.webp"
               alt="Vanguard badge, front: black PCB shaped like a fighter craft, with a colour display, a spring antenna, a red joystick and buttons"
@@ -346,31 +324,36 @@ function XrayPlay() {
               h={1144}
               className="absolute inset-0 h-full w-full object-contain"
             />
-            <PlayableBadge off={back} />
-            <div className="xr-copper" aria-hidden="true">
+            <PlayableBadge off={back || xray} open={play} onOpen={() => setPlay(true)} onClose={() => setPlay(false)} />
+            <div className={cn('xr-copper', bs.copper)} data-on={(xray && !back) || undefined} aria-hidden="true">
               <Img src="/images/vanguard-badge/xray-bcu.webp" alt="" w={1400} h={1340} className="h-full w-full" />
             </div>
-            <span className="xr-tag mono" aria-hidden="true">
-              x-ray: back copper
-            </span>
             <Dots list={spots.front} active={back ? -1 : on} onPick={setOn} hidden={back} />
           </div>
           <div className="xr-face xr-back">
             <Img
               src="/images/vanguard-badge/back-cutout.webp"
               alt="Vanguard badge, back: the LoRa module under the antenna, a cylindrical battery cell down the middle and the ESP32-S3 module on the right"
-              w={900}
-              h={1051}
+              w={916}
+              h={1045}
               className="absolute inset-0 h-full w-full object-contain"
             />
             <Dots list={spots.back} active={back ? on % 2 : -1} onPick={setOn} hidden={!back} />
           </div>
         </div>
       </div>
-      <button type="button" className="btn-line" onClick={() => setBack((b) => !b)}>
-        <span className="xr-ic" aria-hidden="true" />
-        {back ? 'Show the front' : 'Turn it over'}
-      </button>
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <button type="button" className="btn-line" onClick={() => setBack((b) => !b)}>
+          <span className="xr-ic" aria-hidden="true" />
+          {back ? 'Show the front' : 'Turn it over'}
+        </button>
+        <button type="button" className="btn-line" onClick={() => (setBack(false), setXray(false), setPlay(true))}>
+          Play
+        </button>
+        <button type="button" className={cn('mono', bs.xrayBtn)} aria-pressed={xray} disabled={back} onClick={() => setXray((x) => !x)}>
+          x-ray
+        </button>
+      </div>
     </div>
   );
 }

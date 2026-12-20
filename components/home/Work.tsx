@@ -11,6 +11,7 @@ import { Bench } from './Bench';
  * with reduced motion or without JS it is a plain vertical list.
  */
 export function Work() {
+  const rest = projects.filter((p) => p.slug !== 'compatriot-v3');
   return (
     <section id="work" aria-labelledby="work-title" data-band="instrument" className="band relative">
       <WorkRail
@@ -19,13 +20,13 @@ export function Work() {
             id="work"
             n="3"
             title="Selected work"
-            note="Five builds, each taken from schematic to bring-up."
+            note="Four more builds, each taken from schematic to bring-up."
             hint="Scroll to move along the row"
           />
         }
       >
-        {projects.map((p, i) => (
-          <Stage key={p.slug} p={p} index={i} total={projects.length} />
+        {rest.map((p, i) => (
+          <Stage key={p.slug} p={p} index={i} total={rest.length} />
         ))}
       </WorkRail>
       <div className="shell pb-16 md:pb-24">

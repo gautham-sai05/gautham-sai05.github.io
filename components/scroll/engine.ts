@@ -44,7 +44,9 @@ class Engine {
   }
 
   private frame = (t: number) => {
-    this.raf = 0;
+    // Held non-zero while subscribers run, so a setAwake(true) from inside a tick
+    // cannot schedule a second callback for the same frame.
+    this.raf = -1;
     const s = this.state;
     const dt = Math.min(64, Math.max(1, t - this.lastT));
     this.lastT = t;
@@ -61,7 +63,7 @@ class Engine {
       fn(s);
       awake ||= o.awake;
     });
-    if (t - this.lastScrollAt < 120 || s.vel !== 0 || awake) this.raf = requestAnimationFrame(this.frame);
+    this.raf = t - this.lastScrollAt < 120 || s.vel !== 0 || awake ? requestAnimationFrame(this.frame) : 0;
   };
 
   /** Runs fn every engine frame. setAwake(true) keeps the loop running. */

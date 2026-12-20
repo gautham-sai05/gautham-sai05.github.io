@@ -181,8 +181,8 @@ export const projects: Project[] = [
       {
         src: '/images/vanguard-badge/back-cutout.webp',
         alt: 'The back of the Vanguard badge: a battery in its holder, the ESP32-S3 module, the LoRa module under the spring antenna and a USB-C port',
-        width: 900,
-        height: 1051,
+        width: 916,
+        height: 1045,
         caption: 'The back: battery holder, ESP32-S3 module, LoRa module, USB-C.',
         kind: 'real',
       },

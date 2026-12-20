@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { TransitionLink as Link } from '@/components/fx/transition/TransitionLink';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { Magnetic } from './Magnetic';

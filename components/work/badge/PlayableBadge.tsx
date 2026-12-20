@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { BadgeDialog } from './BadgeDialog';
 import type { BadgeButton, BadgeEmulator } from './vanguardScreen';
 import s from './PlayableBadge.module.css';
 
@@ -42,9 +43,11 @@ const keys: Record<string, BadgeButton> = {
   Backspace: 'back',
 };
 
-export function PlayableBadge({ off }: { off: boolean }) {
+export function PlayableBadge({ off, open, onOpen, onClose }: { off: boolean; open: boolean; onOpen: () => void; onClose: () => void }) {
   const screen = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
+  // One canvas, one emulator: the canvas element moves into the dialog while it is open.
+  const canvas = useRef<HTMLCanvasElement | null>(null);
+  const dots = useRef<(HTMLSpanElement | null)[]>([]);
   const leds = useRef<(HTMLSpanElement | null)[]>([]);
   const emu = useRef<BadgeEmulator | null>(null);
   const [touched, setTouched] = useState(false);
@@ -53,6 +56,13 @@ export function PlayableBadge({ off }: { off: boolean }) {
   useEffect(() => {
     const el = screen.current;
     if (!el) return;
+    const cv = document.createElement('canvas');
+    cv.width = 320;
+    cv.height = 240;
+    cv.tabIndex = -1;
+    cv.className = s.canvas;
+    el.appendChild(cv);
+    canvas.current = cv;
     let dead = false;
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
@@ -66,6 +76,10 @@ export function PlayableBadge({ off }: { off: boolean }) {
               const d = leds.current[i];
               if (d) d.style.opacity = String(Math.max(...src.map((k) => v[k] ?? 0)));
             });
+            v.forEach((x, k) => {
+              const d = dots.current[k];
+              if (d) d.style.opacity = String(0.15 + 0.85 * x);
+            });
           },
         });
       });
@@ -76,6 +90,8 @@ export function PlayableBadge({ off }: { off: boolean }) {
       io.disconnect();
       emu.current?.destroy();
       emu.current = null;
+      cv.remove();
+      canvas.current = null;
     };
   }, []);
 
@@ -106,7 +122,6 @@ export function PlayableBadge({ off }: { off: boolean }) {
   return (
     <>
       <div ref={screen} className="vg-screen" aria-hidden="true">
-        <canvas ref={canvas} className={s.canvas} width={320} height={240} tabIndex={-1} />
       </div>
       {ledXY.map(([x, y], i) => (
         <span
@@ -166,8 +181,9 @@ export function PlayableBadge({ off }: { off: boolean }) {
             }}
           />
         ))}
-        {!touched ? <span className={`mono ${s.hint}`}>try the buttons</span> : null}
+        <button type="button" className={s.open} aria-label="Play the badge full size" onPointerDown={(e) => e.stopPropagation()} onClick={onOpen} />
       </div>
+      <BadgeDialog open={open} onClose={onClose} canvas={canvas} home={screen} emu={emu} dots={dots} />
     </>
   );
 }

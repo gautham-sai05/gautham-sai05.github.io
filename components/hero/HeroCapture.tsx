@@ -439,6 +439,8 @@ export function DecodedName({ className }: { className?: string }) {
   // Scramble: each letter shows hex glyphs until the UART frame carrying it has been sent.
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // The boot intro has just shown the name landing here; do not scramble it again.
+    if (run === 0 && document.documentElement.dataset.bootIntro) return;
     const start = performance.now();
     busy.current = true;
     let id = 0;
@@ -469,7 +471,7 @@ export function DecodedName({ className }: { className?: string }) {
   const words = HERO_TEXT.split(' ');
   let idx = 0;
   return (
-    <h1 className={className} onPointerEnter={(e) => e.pointerType === 'mouse' && redecode()} onClick={poke} data-glitch={glitch % 2 ? 'a' : glitch ? 'b' : undefined}>
+    <h1 data-boot-name="" className={className} onPointerEnter={(e) => e.pointerType === 'mouse' && redecode()} onClick={poke} data-glitch={glitch % 2 ? 'a' : glitch ? 'b' : undefined}>
       <span className="sr-only">Gautham Sai</span>
       <span aria-hidden="true" key={run} className="inline-block">
         {words.map((w, wi) => {

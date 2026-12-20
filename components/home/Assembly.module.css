@@ -32,6 +32,7 @@
   aspect-ratio: 1091 / 811;
   justify-self: center;
   isolation: isolate;
+  contain: layout style;
 }
 .board img {
   position: absolute;
@@ -45,6 +46,7 @@
 
 .base {
   filter: grayscale(1) brightness(0.42) contrast(1.1);
+  transform: translateZ(0);
 }
 
 .part {
@@ -60,8 +62,20 @@
   transform: translate3d(0, calc(-22% * var(--q) * var(--q) + 0.8% * sin(var(--t) * 180deg) * var(--t)), 0)
     scale(calc(1 + 0.35 * var(--q)));
   opacity: clamp(0, calc(var(--t) * 2.5), 1);
-  filter: drop-shadow(0 calc(30px * var(--q)) calc(24px * var(--q)) rgba(0, 0, 0, 0.6));
   will-change: transform, opacity;
+}
+/* shadow under a falling part: a soft copy of its mask, moved and faded by --q (no live filter) */
+.part::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  -webkit-mask-image: var(--mask);
+  mask-image: var(--mask);
+  transform: translate3d(0, calc(30px * var(--q)), 0) scale(calc(1 + 0.06 * var(--q)));
+  transform-origin: var(--ox) var(--oy);
+  opacity: var(--q);
+  z-index: -1;
 }
 
 /* solder flash: peaks just as the part lands, gone shortly after */
@@ -234,10 +248,10 @@
 .stage[data-step='5'] .count > [data-i='5'] {
   visibility: visible;
 }
-.track[data-run] .stage[data-step='5'] .packet {
+.track[data-run][data-live] .stage[data-step='5'] .packet {
   animation: packet 1.6s linear infinite;
 }
-.track[data-run] .stage[data-step='5'] .led {
+.track[data-run][data-live] .stage[data-step='5'] .led {
   animation: led 2.4s ease-in-out infinite;
 }
 @keyframes packet {

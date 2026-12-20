@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { TransitionLink as Link } from '@/components/fx/transition/TransitionLink';
 import { notFound } from 'next/navigation';
 import { getProject, projects } from '@/content/projects';
 import { site } from '@/content/site';

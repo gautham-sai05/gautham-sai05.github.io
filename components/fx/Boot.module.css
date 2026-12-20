@@ -3,171 +3,106 @@
   inset: 0;
   z-index: 2147483000;
   visibility: visible;
-  background: var(--bg);
-  color: var(--ink);
-  display: grid;
-  place-items: center;
-  clip-path: inset(0 0 0 0);
-  animation: wipe 350ms cubic-bezier(0.7, 0, 0.84, 0) 1050ms forwards;
+  pointer-events: auto;
   contain: strict;
 }
 
-.panel {
-  width: min(420px, calc(100vw - 48px));
-  display: grid;
-  gap: 18px;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 12px;
-  line-height: 1.5;
-  letter-spacing: 0.02em;
-}
-
-.rails {
-  display: grid;
-  gap: 10px;
-}
-
-.rail {
-  display: grid;
-  grid-template-columns: 4.5ch 1fr 5ch;
-  align-items: center;
-  gap: 12px;
-  color: var(--ink-3);
-}
-
-.railTrack {
-  position: relative;
-  height: 2px;
-  background: var(--bg-3);
-  overflow: hidden;
-}
-
-.railBar {
+.bg {
   position: absolute;
   inset: 0;
-  background: var(--ch-pwr);
-  transform-origin: 0 50%;
-  transform: scaleX(0);
-  animation: ramp 420ms cubic-bezier(0.3, 1.45, 0.5, 1) forwards;
-}
-
-.railVal {
-  text-align: right;
-  color: var(--ink);
-  opacity: 0;
-  animation: show 1ms linear forwards;
-}
-
-.clock {
-  display: grid;
-  grid-template-columns: 4.5ch 1fr;
-  align-items: center;
-  gap: 12px;
-  color: var(--ink-3);
-}
-
-.clockWin {
-  height: 14px;
-  overflow: hidden;
-  clip-path: inset(0 100% 0 0);
-  animation: open 240ms ease-out 300ms forwards;
-}
-
-.clockWave {
-  display: block;
-  width: 200%;
-  height: 14px;
-  color: var(--ch-clk);
-  transform: translateX(0);
-  animation: tick 600ms linear 300ms infinite;
-}
-
-.log {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 2px;
-  color: var(--ink-2);
-  min-height: calc(4 * 1.5em + 6px);
+  background: var(--bg);
 }
 
 .line {
-  opacity: 0;
-  transform: translateY(3px);
-  animation: line 120ms ease-out forwards;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.ok {
-  color: var(--signal);
-}
-
-.sweep {
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 2px;
+  position: absolute;
+  left: 8vw;
+  right: 8vw;
+  top: 50%;
+  height: 1px;
   background: var(--signal);
-  transform: translateX(-4px);
-  animation: sweep 350ms cubic-bezier(0.7, 0, 0.84, 0) 1050ms forwards;
-  pointer-events: none;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  animation:
+    lineIn 300ms cubic-bezier(0.65, 0, 0.35, 1) forwards,
+    lineOut 360ms cubic-bezier(0.65, 0, 0.35, 1) 640ms forwards;
 }
 
-.done {
-  pointer-events: none;
-  animation: none;
-  clip-path: inset(0 0 0 100%);
+.name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  color: var(--ink);
+  transform-origin: 0 0;
+  will-change: transform;
 }
 
-.done .sweep {
-  animation: none;
+.measuring {
+  visibility: hidden;
+}
+
+.text {
+  display: inline-block;
+}
+
+.word {
+  display: inline-block;
+  white-space: nowrap;
+  clip-path: inset(-40% -12% -0.16em -12%);
+}
+
+.gap {
+  display: inline-block;
+  width: 0.28em;
+}
+
+.letter {
+  display: inline-block;
+  transform: translateY(105%);
+  animation: rise 560ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.role {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  white-space: nowrap;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
   opacity: 0;
+  animation: fadeIn 320ms ease-out 700ms forwards;
 }
 
-@keyframes ramp {
+@keyframes lineIn {
   to {
     transform: scaleX(1);
   }
 }
 
-@keyframes show {
-  to {
+@keyframes lineOut {
+  from {
+    transform: scaleX(1);
     opacity: 1;
   }
-}
-
-@keyframes open {
   to {
-    clip-path: inset(0 0 0 0);
+    transform: scaleX(1) translateY(0);
+    opacity: 0;
   }
 }
 
-@keyframes tick {
+@keyframes rise {
   to {
-    transform: translateX(-50%);
-  }
-}
-
-@keyframes line {
-  to {
-    opacity: 1;
     transform: translateY(0);
   }
 }
 
-@keyframes wipe {
+@keyframes fadeIn {
   to {
-    clip-path: inset(0 0 0 100%);
-  }
-}
-
-@keyframes sweep {
-  to {
-    transform: translateX(100vw);
+    opacity: 1;
   }
 }
 

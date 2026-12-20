@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { Section } from '@/components/ui/Section';
+import { Button } from '@/components/ui/Button';
+import { Icon } from '@/components/ui/Icon';
 import { scrollEngine } from '@/components/scroll/engine';
 import { BOARD, STEPS, stepAt } from './assembly/steps';
 import s from './Assembly.module.css';
@@ -67,7 +69,7 @@ export function Assembly({ n = '2' }: { n?: string }) {
 
   return (
     <Section id="board" n={n} title="CompatrIoT V3" band="instrument" note="ESP32-C6 and STM32F103 on one board, with Ethernet and CAN." hint="Scroll to assemble">
-      <div ref={track} className={s.track} data-sr-skip="">
+      <div ref={track} className={s.track} data-sr-skip="" data-live-watch="">
         <div ref={stage} className={s.stage} data-step={LAST}>
           <div
             className={s.board}
@@ -125,6 +127,11 @@ export function Assembly({ n = '2' }: { n?: string }) {
                 </li>
               ))}
             </ol>
+            <div className="mt-8">
+              <Button href="/projects/compatriot-v3/" variant="line" icon={<Icon name="arrow" />}>
+                Open the project
+              </Button>
+            </div>
           </div>
         </div>
       </div>

@@ -43,8 +43,8 @@ export const STEPS: Step[] = [
   },
   {
     key: 'can',
-    part: 'CAN',
-    line: 'The automotive side: CAN, UDS and ISO-TP.',
+    part: 'EEPROM + SPI flash',
+    line: 'I²C EEPROM and SPI NOR flash, there to be read out and probed.',
     region: { x: 59.5, y: 53.5, w: 19, h: 14.5 },
     s: 0.61,
     d: 0.13,

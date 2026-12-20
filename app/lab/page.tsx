@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { TransitionLink as Link } from '@/components/fx/transition/TransitionLink';
 import { labBays } from '@/content/lab';
 import { LabMount } from '@/components/lab/LabMount';
 

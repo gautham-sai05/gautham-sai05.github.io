@@ -34,21 +34,30 @@ export function WorkRail({ header, children }: { header: ReactNode; children: Re
       if (t) t.style.transform = '';
       return;
     }
-    const measure = () => setDist(Math.max(0, t.scrollWidth - t.clientWidth));
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(t);
+    // Geometry is read once per resize, never per scroll frame.
+    let top = 0;
+    let range = 0;
+    let d = 0;
+    const measure = () => {
+      d = Math.max(0, t.scrollWidth - t.clientWidth);
+      setDist(d);
+      top = o.getBoundingClientRect().top + scrollY;
+      range = o.offsetHeight - innerHeight;
+      tick();
+    };
     let raf = 0;
     let on = false;
     const tick = () => {
       raf = 0;
-      const r = o.getBoundingClientRect();
-      const range = r.height - innerHeight;
-      const p = range > 0 ? Math.min(1, Math.max(0, -r.top / range)) : 0;
-      const d = t.scrollWidth - t.clientWidth;
+      const p = range > 0 ? Math.min(1, Math.max(0, (scrollY - top) / range)) : 0;
       t.style.transform = `translate3d(${-p * d}px,0,0)`;
       if (bar.current) bar.current.style.transform = `scaleX(${p})`;
     };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(t);
+    ro.observe(o);
+    ro.observe(document.body);
     const onScroll = () => {
       if (on && !raf) raf = requestAnimationFrame(tick);
     };
@@ -58,7 +67,6 @@ export function WorkRail({ header, children }: { header: ReactNode; children: Re
     });
     io.observe(o);
     addEventListener('scroll', onScroll, { passive: true });
-    tick();
     return () => {
       ro.disconnect();
       io.disconnect();
