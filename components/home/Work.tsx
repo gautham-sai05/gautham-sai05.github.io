@@ -17,7 +17,7 @@ export function Work() {
         header={
           <SectionHeader
             id="work"
-            n="2"
+            n="3"
             title="Selected work"
             note="Five builds, each taken from schematic to bring-up."
             hint="Scroll to move along the row"

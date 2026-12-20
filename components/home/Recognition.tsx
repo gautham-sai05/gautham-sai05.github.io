@@ -4,7 +4,7 @@ import { PublicationRow } from './Publication';
 
 export function Recognition() {
   return (
-    <Section id="recognition" n="6" title="Publication and recognition">
+    <Section id="recognition" n="7" title="Publication and recognition">
       <PublicationRow />
       <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-16">
         <div>

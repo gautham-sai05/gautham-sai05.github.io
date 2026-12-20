@@ -1,10 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Project } from '@/content/projects';
 import { Icon } from '@/components/ui/Icon';
 import { RfResults } from '@/components/work/RfResults';
+import { PlayableBadge } from '@/components/work/badge/PlayableBadge';
 import { cn } from '@/lib/cn';
 
 /**
@@ -27,8 +28,7 @@ const spots: Record<string, Spot[]> = {
   ],
   front: [
     { x: 48, y: 9, name: 'LoRa antenna', value: '' },
-    { x: 51, y: 64, name: 'Display', value: '' },
-    { x: 13, y: 78, name: 'Joystick', value: '' },
+    { x: 67, y: 54, name: 'Display', value: '' },
   ],
   back: [
     { x: 50, y: 25, name: 'LoRa module', value: '' },
@@ -303,35 +303,6 @@ function CapturePlay({ p }: { p: Project }) {
   );
 }
 
-const screens = ['home-screen', 'main-menu', 'radio-chat', 'peerdrop', 'game-menu', 'music-player'];
-
-/** The badge's display, alive: cycles the real UI captures with a short boot wipe. */
-function BadgeScreen({ paused }: { paused: boolean }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [i, setI] = useState(0);
-  const [seen, setSeen] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting));
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  useEffect(() => {
-    if (!seen || paused || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const id = window.setInterval(() => setI((n) => (n + 1) % screens.length), 2400);
-    return () => window.clearInterval(id);
-  }, [seen, paused]);
-  return (
-    <div ref={ref} className="vg-screen" aria-hidden="true">
-      {seen ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img key={i} src={`/images/vanguard-badge/ui/${screens[i]}.webp`} alt="" width={720} height={541} decoding="async" className="vg-boot" />
-      ) : null}
-    </div>
-  );
-}
-
 function XrayPlay() {
   const face = useRef<HTMLDivElement>(null);
   const [back, setBack] = useState(false);
@@ -342,6 +313,11 @@ function XrayPlay() {
   const move = (e: React.PointerEvent) => {
     const f = face.current;
     if (!f || back) return;
+    // The playable buttons keep the photo visible under the finger.
+    if ((e.target as HTMLElement).closest('[data-vgctl]')) {
+      if (lens) setLens(false);
+      return;
+    }
     const r = f.getBoundingClientRect();
     const x = ((e.clientX - r.left) / r.width) * 100;
     const y = ((e.clientY - r.top) / r.height) * 100;
@@ -370,7 +346,7 @@ function XrayPlay() {
               h={1144}
               className="absolute inset-0 h-full w-full object-contain"
             />
-            <BadgeScreen paused={lens} />
+            <PlayableBadge off={back} />
             <div className="xr-copper" aria-hidden="true">
               <Img src="/images/vanguard-badge/xray-bcu.webp" alt="" w={1400} h={1340} className="h-full w-full" />
             </div>

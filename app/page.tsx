@@ -1,5 +1,6 @@
 import { Hero } from '@/components/home/Hero';
 import { About } from '@/components/home/About';
+import { Assembly } from '@/components/home/Assembly';
 import { Work } from '@/components/home/Work';
 import { Talks } from '@/components/home/Talks';
 import { Experience } from '@/components/home/Experience';
@@ -12,6 +13,7 @@ export default function Home() {
     <>
       <Hero />
       <About />
+      <Assembly n="2" />
       <Work />
       <Talks />
       <Experience />

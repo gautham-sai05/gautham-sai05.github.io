@@ -1,0 +1,289 @@
+/* CompatrIoT assembly. --p (0..1) is written on .stage by JS; default 1 = complete. */
+
+.track {
+  position: relative;
+}
+.track[data-run] {
+  height: 380vh;
+}
+
+.stage {
+  --p: 1;
+  --pw: clamp(0, calc((var(--p) - 0.78) / 0.1), 1);
+  display: grid;
+  gap: 2.5rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 21rem);
+  align-items: center;
+  min-width: 0;
+}
+.track[data-run] .stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  align-content: center;
+}
+
+/* ---------- board ---------- */
+
+.board {
+  position: relative;
+  width: min(100%, calc((100svh - 7rem) * 1091 / 811));
+  aspect-ratio: 1091 / 811;
+  justify-self: center;
+  isolation: isolate;
+}
+.board img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
+.base {
+  filter: grayscale(1) brightness(0.42) contrast(1.1);
+}
+
+.part {
+  --u: calc((var(--p) - var(--s)) / var(--d));
+  --t: clamp(0, var(--u), 1);
+  --q: calc(1 - var(--t));
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: var(--mask);
+  mask-image: var(--mask);
+  transform-origin: var(--ox) var(--oy);
+  /* falls from above, lands slightly past rest, settles */
+  transform: translate3d(0, calc(-22% * var(--q) * var(--q) + 0.8% * sin(var(--t) * 180deg) * var(--t)), 0)
+    scale(calc(1 + 0.35 * var(--q)));
+  opacity: clamp(0, calc(var(--t) * 2.5), 1);
+  filter: drop-shadow(0 calc(30px * var(--q)) calc(24px * var(--q)) rgba(0, 0, 0, 0.6));
+  will-change: transform, opacity;
+}
+
+/* solder flash: peaks just as the part lands, gone shortly after */
+.flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at var(--ox) var(--oy),
+    rgba(255, 244, 220, 0.95) 0,
+    color-mix(in oklab, var(--copper) 70%, transparent) 4%,
+    transparent 12%
+  );
+  mix-blend-mode: screen;
+  opacity: min(clamp(0, calc((var(--u) - 0.78) * 6), 1), clamp(0, calc((1.4 - var(--u)) * 3), 1));
+}
+
+.full {
+  opacity: var(--pw);
+}
+
+.trace {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  opacity: var(--pw);
+}
+.wire,
+.packet {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.wire {
+  stroke: var(--ch-can);
+  stroke-opacity: 0.35;
+  stroke-width: 2;
+}
+.packet {
+  stroke: var(--ch-can);
+  stroke-width: 4;
+  stroke-dasharray: 10 90;
+  stroke-dashoffset: 100;
+  filter: drop-shadow(0 0 6px var(--ch-can));
+}
+
+.led {
+  position: absolute;
+  width: 4.5%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 18%, var(--ch-pwr) 34%, transparent 70%);
+  mix-blend-mode: screen;
+  opacity: var(--pw);
+  pointer-events: none;
+}
+
+/* ---------- side: counter, rule, labels ---------- */
+
+.side {
+  min-width: 0;
+}
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}
+.count {
+  display: inline-grid;
+  grid-template-columns: auto auto;
+}
+.count > span[data-i] {
+  grid-area: 1 / 1;
+  color: var(--ink);
+  visibility: hidden;
+}
+.of {
+  grid-area: 1 / 2;
+}
+.rule {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+  overflow: hidden;
+}
+.rule > span {
+  position: absolute;
+  inset: 0;
+  background: var(--ink-2);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p));
+}
+
+.labels {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1.25rem;
+}
+.part_ {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 0;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 1.375rem;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.idx {
+  font-size: 0.75rem;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.line {
+  margin: 0.5rem 0 0;
+  max-width: 34ch;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+/* Static (no JS / reduced motion): complete board, every step listed, no counter. */
+.track:not([data-run]) .meter {
+  display: none;
+}
+.track:not([data-run]) .packet {
+  stroke-dasharray: none;
+  stroke-opacity: 0.8;
+}
+
+/* Running: one label at a time, stacked in one cell. */
+.track[data-run] .labels {
+  gap: 0;
+}
+.track[data-run] .labels > li {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(0.75rem);
+  transition: opacity 0.3s ease, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.track[data-run] .idx {
+  display: none;
+}
+.stage[data-step='0'] .labels > li[data-i='0'],
+.stage[data-step='1'] .labels > li[data-i='1'],
+.stage[data-step='2'] .labels > li[data-i='2'],
+.stage[data-step='3'] .labels > li[data-i='3'],
+.stage[data-step='4'] .labels > li[data-i='4'],
+.stage[data-step='5'] .labels > li[data-i='5'] {
+  opacity: 1;
+  transform: none;
+}
+.stage[data-step='0'] .count > [data-i='0'],
+.stage[data-step='1'] .count > [data-i='1'],
+.stage[data-step='2'] .count > [data-i='2'],
+.stage[data-step='3'] .count > [data-i='3'],
+.stage[data-step='4'] .count > [data-i='4'],
+.stage[data-step='5'] .count > [data-i='5'] {
+  visibility: visible;
+}
+.track[data-run] .stage[data-step='5'] .packet {
+  animation: packet 1.6s linear infinite;
+}
+.track[data-run] .stage[data-step='5'] .led {
+  animation: led 2.4s ease-in-out infinite;
+}
+@keyframes packet {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes led {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* ---------- phone ---------- */
+
+@media (max-width: 767px) {
+  .track[data-run] {
+    height: 300vh;
+  }
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  .track[data-run] .stage {
+    align-content: center;
+    padding-block: 1rem;
+  }
+  .board {
+    width: min(100%, calc(52svh * 1091 / 811));
+  }
+  .part_ {
+    font-size: 1.0625rem;
+  }
+  .line {
+    font-size: 0.9375rem;
+  }
+  .meter {
+    margin-bottom: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track[data-run] .labels > li {
+    transition: none;
+  }
+}

@@ -6,7 +6,7 @@ import { Tilt } from '@/components/ui/Tilt';
 
 export function Experience() {
   return (
-    <Section id="experience" n="4" title="Experience" note="Two roles, both running now.">
+    <Section id="experience" n="5" title="Experience" note="Two roles, both running now.">
       <div className="border-t border-rule-strong">
         {experience.map((r, i) => (
           <Reveal key={r.org} delay={i * 60} className="group border-b border-rule py-10">

@@ -6,6 +6,7 @@ import { Icon } from '@/components/ui/Icon';
 import { domains, type DomainId, type Entry } from './catalog';
 import { scopeFor } from './scopes';
 import { ScopeStrip, ScopeView } from './ScopeView';
+import { TransitionLink } from '@/components/fx/transition/TransitionLink';
 
 type Filter = DomainId | 'all';
 
@@ -339,9 +340,10 @@ export function ProjectIndex({ entries }: { entries: Entry[] }) {
 function Row({ e, reg, lit }: { e: Entry; reg: (el: HTMLElement | null) => void; lit: boolean }) {
   const scope = scopeFor(e.key, e.title);
   const ext = e.external ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+  const A = e.external ? 'a' : TransitionLink;
   return (
     <li ref={reg} className="border-b border-rule">
-      <a
+      <A
         href={e.href}
         {...ext}
         data-row=""
@@ -352,7 +354,7 @@ function Row({ e, reg, lit }: { e: Entry; reg: (el: HTMLElement | null) => void;
         <span className="mono tnum pt-[0.35em] text-[0.9375rem] text-ink-3 transition-colors group-hover:text-signal group-data-[lit=true]:text-signal">{e.n}</span>
 
         <span className="min-w-0">
-          <span className="pj-title wide block text-[clamp(1.55rem,4.2vw,3.4rem)] font-[760] leading-[0.95] tracking-[-0.025em]">{e.title}</span>
+          <span data-vt="title" className="pj-title wide block text-[clamp(1.55rem,4.2vw,3.4rem)] font-[760] leading-[0.95] tracking-[-0.025em]">{e.title}</span>
 
           <span className="mt-4 grid gap-x-10 gap-y-3 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
             <span className="block">
@@ -375,7 +377,7 @@ function Row({ e, reg, lit }: { e: Entry; reg: (el: HTMLElement | null) => void;
           </span>
           {e.external ? <span className="sr-only">(opens GitHub in a new tab)</span> : null}
         </span>
-      </a>
+      </A>
     </li>
   );
 }

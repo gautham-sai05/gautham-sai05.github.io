@@ -123,17 +123,17 @@ export function Header() {
 
 /** The wordmark glyph: a tiny QFP package with a pin-1 dot. */
 function Chip() {
+  const pins = [9.5, 14, 18.5];
   return (
-    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" className="shrink-0">
-      <g stroke="var(--ink)" strokeWidth="1.6" strokeLinecap="round">
-        {[8, 13, 18].map((p) => (
-          <g key={p}>
-            <path d={`M${p} 1.5v3M${p} 21.5v3M1.5 ${p}h3M21.5 ${p}h3`} />
-          </g>
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" className="chip-mark shrink-0 overflow-visible">
+      <g stroke="var(--ink)" strokeWidth="1.25" strokeLinecap="round" className="chip-mark-pins">
+        {pins.map((p) => (
+          <path key={p} d={`M${p} 2.5v4M${p} 21.5v4M2.5 ${p}h4M21.5 ${p}h4`} />
         ))}
       </g>
-      <rect x="5" y="5" width="16" height="16" rx="2" fill="var(--ink)" />
-      <circle cx="9" cy="9" r="1.6" fill="var(--signal)" className="transition-transform duration-300 group-hover:scale-125" style={{ transformOrigin: '9px 9px' }} />
+      <rect x="6.5" y="6.5" width="15" height="15" rx="2.5" fill="var(--bg)" stroke="var(--ink)" strokeWidth="1.5" />
+      <rect x="10.5" y="10.5" width="7" height="7" rx="1" fill="var(--ink)" className="origin-center transition-transform duration-300 ease-out [transform-box:fill-box] group-hover:scale-[0.8]" />
+      <circle cx="9.4" cy="9.4" r="1.1" fill="var(--signal)" />
     </svg>
   );
 }

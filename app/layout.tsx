@@ -11,6 +11,7 @@ import { LightsOff } from '@/components/fun/LightsOff';
 import { BandLife } from '@/components/scroll/BandLife';
 import { PageTrace } from '@/components/scroll/PageTrace';
 import { MagneticLayer } from '@/components/fx/Magnetic';
+import BootSequence, { bootInlineScript, bootCriticalCss } from '@/components/fx/Boot';
 
 const sans = Archivo({
   subsets: ['latin'],
@@ -77,9 +78,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" data-theme="light" suppressHydrationWarning className={`${sans.variable} ${mono.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <style dangerouslySetInnerHTML={{ __html: bootCriticalCss }} />
+        <script dangerouslySetInnerHTML={{ __html: bootInlineScript }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personLd) }} />
       </head>
       <body>
+        <BootSequence />
         <a
           href="#main"
           className="fixed left-3 top-3 z-50 -translate-y-24 rounded-full bg-ink px-4 py-2.5 text-[0.9375rem] font-semibold text-bg transition-transform focus:translate-y-0"

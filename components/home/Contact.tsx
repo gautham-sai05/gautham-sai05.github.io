@@ -4,6 +4,7 @@ import { Icon } from '@/components/ui/Icon';
 import { Button } from '@/components/ui/Button';
 import { CopyButton } from './CopyButton';
 import { UartComposer } from './UartComposer';
+import { TraceReceiver } from '@/components/scroll/PageTrace';
 
 const links = [
   { href: site.links.github, label: 'GitHub', icon: 'github' as const, sub: 'gautham-sai05' },
@@ -17,7 +18,7 @@ export function Contact() {
   return (
     <Section
       id="contact"
-      n="7"
+      n="8"
       title="Contact"
       band="instrument"
       note="Roles, talks, collaborations, CTF hardware. Email is quickest."
@@ -53,7 +54,9 @@ export function Contact() {
             </li>
           </ul>
         </div>
-        <UartComposer />
+        <TraceReceiver>
+          <UartComposer />
+        </TraceReceiver>
       </div>
     </Section>
   );
