@@ -1,0 +1,147 @@
+.scene {
+  position: relative;
+  margin-top: 4rem;
+  min-height: calc(100svh - 4rem);
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 1rem;
+  padding: 1rem 0 1.5rem;
+}
+
+.scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(60% 55% at 50% 45%, color-mix(in srgb, var(--copper) 9%, transparent), transparent 70%);
+}
+
+.scene > * {
+  position: relative;
+  z-index: 1;
+}
+
+.stage {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+
+.frame {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+}
+
+.board {
+  width: min(92vw, 72vh);
+  width: min(92vw, 72svh);
+  aspect-ratio: 9 / 10;
+  display: grid;
+  place-items: center;
+}
+
+.stack {
+  position: relative;
+  display: block;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.canvas[data-switch] {
+  cursor: pointer;
+}
+
+.canvas:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 4px;
+}
+
+.views {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+
+.viewItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.views button {
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  color: var(--ink-3);
+  transition: color 160ms ease-out;
+}
+
+.views button:hover,
+.views button[aria-pressed='true'] {
+  color: var(--ink);
+}
+
+.views button[aria-pressed='true'] {
+  text-decoration: underline;
+  text-decoration-color: var(--signal);
+  text-underline-offset: 0.35em;
+}
+
+.canvas {
+  display: block;
+  max-width: 100%;
+  touch-action: pan-y;
+  opacity: 0;
+  transition: opacity 400ms ease-out;
+}
+
+.board[data-ready] .canvas,
+.board[data-face] .canvas {
+  opacity: 1;
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas {
+    transition: none;
+  }
+}
+
+@media (min-width: 900px) and (min-height: 700px) {
+  .scene {
+    grid-template-rows: 1fr;
+    padding: 0;
+  }
+  .top {
+    position: absolute;
+    inset: 1rem 0 auto;
+  }
+  .top,
+  .caption {
+    pointer-events: none;
+  }
+  .top a {
+    pointer-events: auto;
+  }
+  .caption {
+    position: absolute;
+    inset: auto 0 1.25rem;
+  }
+}

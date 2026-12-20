@@ -1,12 +1,13 @@
 'use client';
 
 import { TransitionLink as Link } from '@/components/fx/transition/TransitionLink';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { site } from '@/content/site';
 import { cn } from '@/lib/cn';
 import { Icon } from '@/components/ui/Icon';
 import { ThemeToggle } from './ThemeToggle';
+import { knock, openFace } from '@/lib/knock';
 
 // In page order, so the LED moves left to right as you read down.
 const nav = [
@@ -21,6 +22,7 @@ const nav = [
 
 export function Header() {
   const pathname = usePathname();
+  const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState<string>('');
   const [mac, setMac] = useState(true);
@@ -88,6 +90,16 @@ export function Header() {
                 <Link
                   href={n.href}
                   aria-current={active === n.id ? 'true' : undefined}
+                  onClick={
+                    n.id === 'about'
+                      ? (e) => {
+                          if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                          if (!knock('about-nav')) return;
+                          e.preventDefault();
+                          openFace((h) => router.push(h, { scroll: false }));
+                        }
+                      : undefined
+                  }
                   className="relative flex min-h-11 items-center gap-1.5 rounded-full px-2.5 text-[0.9375rem] text-ink-2 transition-colors hover:text-ink aria-[current=true]:text-ink"
                 >
                   <span className="led !h-1.5 !w-1.5" data-on={active === n.id} aria-hidden="true" />

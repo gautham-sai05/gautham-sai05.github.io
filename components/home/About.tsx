@@ -2,10 +2,12 @@ import { about, milestones } from '@/content/site';
 import { Section } from '@/components/ui/Section';
 import { Reveal } from '@/components/ui/Reveal';
 import { PathTimeline } from './PathTimeline';
+import { AboutKnock } from './AboutKnock';
 
 export function About() {
   return (
     <Section id="about" n="1" title="About">
+      <AboutKnock target="about-title" />
       <div className="grid gap-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:gap-16">
         <div className="xl:sticky xl:top-24 xl:self-start">
           <div className="space-y-4">
