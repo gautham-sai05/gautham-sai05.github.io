@@ -726,3 +726,430 @@
   background: var(--bg-3);
 }
 /* scroll system: end */
+
+/* =====================================================================
+   Vanguard teardown: a pinned, full-bleed instrument band.
+   ===================================================================== */
+.td[data-pinned] {
+  height: 260vh;
+  height: 260svh;
+}
+.td-stage {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(4.5rem, 9vh, 7rem);
+}
+.td[data-pinned] .td-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  align-items: center;
+  padding-block: 4.5rem 2rem;
+}
+.td-stage::before {
+  /* a lamp over the bench, so the board sits in light and not a void */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 45% 60% at 70% 52%, rgba(127, 176, 227, 0.1), transparent 70%);
+  pointer-events: none;
+}
+.td-grid {
+  position: relative;
+  display: grid;
+  gap: 1.5rem 3rem;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 1080px) {
+  .td-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+}
+.td-spots {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  max-width: 28rem;
+}
+.td-row {
+  display: flex;
+  width: 100%;
+  align-items: baseline;
+  gap: 1rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: left;
+  transition: background-color 0.2s, padding 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.td-row > span:first-child {
+  width: 7.5rem;
+  flex-shrink: 0;
+}
+.td-row[aria-pressed='true'] {
+  background: rgba(237, 212, 0, 0.08);
+  padding-left: 0.75rem;
+}
+.td-row[aria-pressed='true'] > span:first-child {
+  color: var(--ch-uart);
+}
+.td-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  background: var(--ch-uart);
+  color: #0b1013;
+  font-weight: 650;
+  transition: transform 0.2s, background-color 0.2s;
+}
+.td-btn:hover {
+  background: #fff;
+}
+.td-btn:active {
+  transform: scale(0.97);
+}
+.td-btn-ic {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+  transform: perspective(40px) rotateY(35deg);
+}
+.td-view {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.td-persp {
+  perspective: 1600px;
+  width: min(100%, 62vh, 40rem);
+  touch-action: pan-y;
+}
+.td-card {
+  --turn: 0deg;
+  --rx: 0deg;
+  --ry: 0deg;
+  position: relative;
+  aspect-ratio: 1155 / 1144;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(calc(var(--turn) + var(--ry)));
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.td[data-pinned] .td-card {
+  transition: transform 0.12s linear;
+}
+.td-face {
+  --lx: 50%;
+  --ly: 60%;
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.55));
+}
+.td-back {
+  transform: rotateY(180deg);
+  overflow: hidden;
+  /* the studio backdrop melts into the band */
+  mask-image: radial-gradient(ellipse 62% 58% at 50% 55%, #000 72%, transparent 100%);
+  filter: none;
+}
+.td-back-img {
+  position: absolute;
+  left: -0.6%;
+  top: -15.9%;
+  width: 101.25%;
+  max-width: none;
+  height: auto;
+}
+/* x-ray: the back copper, aligned to the board outline in the front photo */
+.td-xray {
+  position: absolute;
+  left: 0.9%;
+  top: 19.9%;
+  width: 97.4%;
+  height: 79.5%;
+  pointer-events: none;
+  opacity: 0;
+  clip-path: circle(0 at var(--xx, 50%) var(--xy, 50%));
+  transition: opacity 0.25s, clip-path 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.td-xray::before {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(circle at center, #071216 30%, #040a0c 70%);
+}
+.td-xray img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 4px rgba(255, 178, 107, 0.55));
+}
+.td-face[data-lens] .td-xray {
+  opacity: 1;
+  clip-path: circle(clamp(70px, 13vw, 130px) at var(--xx, 50%) var(--xy, 50%));
+}
+.td-lens-tag {
+  position: absolute;
+  left: var(--lx);
+  top: var(--ly);
+  transform: translate(-50%, calc(-1 * clamp(70px, 13vw, 130px) - 1.6rem));
+  font-size: 0.7rem;
+  color: #ffb26b;
+  background: rgba(4, 10, 12, 0.85);
+  padding: 0.15rem 0.45rem;
+  border-radius: 3px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  white-space: nowrap;
+}
+.td-face[data-lens] .td-lens-tag {
+  opacity: 1;
+}
+.td-face[data-lens] .td-dot {
+  opacity: 0.25;
+}
+.td-dot {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border-radius: 50%;
+  transition: opacity 0.2s;
+}
+.td-dot::before,
+.td-dot::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: var(--ch-uart);
+  box-shadow: 0 0 0 2px #0b1013;
+}
+.td-dot::after {
+  inset: 2px;
+  background: none;
+  box-shadow: 0 0 0 1.5px var(--ch-uart);
+  opacity: 0;
+}
+.td-dot[data-on]::after {
+  opacity: 1;
+  animation: td-ping 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@keyframes td-ping {
+  from {
+    transform: scale(0.7);
+    opacity: 1;
+  }
+  to {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+.td-dot-label {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translate(-50%, 4px);
+  white-space: nowrap;
+  font-size: 0.78rem;
+  color: #0b1013;
+  background: var(--ch-uart);
+  padding: 0.2rem 0.5rem;
+  border-radius: 3px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.td-dot-label b {
+  font-weight: 700;
+}
+.td-dot[data-on] .td-dot-label {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.td-dot[data-side='r'] .td-dot-label {
+  left: auto;
+  right: -4px;
+  transform: translate(0, 4px);
+}
+.td-dot[data-side='l'] .td-dot-label {
+  left: -4px;
+  transform: translate(0, 4px);
+}
+.td-dot[data-side][data-on] .td-dot-label {
+  transform: translate(0, 0);
+}
+.td-hint {
+  margin-top: 1rem;
+  font-size: 0.75rem;
+  color: var(--scope-ink-2);
+}
+.td-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.td-rail > span {
+  display: block;
+  height: 100%;
+  background: var(--ch-uart);
+  transform-origin: left;
+}
+.td:not([data-pinned]) .td-rail {
+  display: none;
+}
+@media (max-width: 1079px) {
+  .td[data-pinned] .td-stage {
+    padding-block: 3.75rem 1rem;
+  }
+  .td[data-pinned] .td-copy p.mt-4,
+  .td[data-pinned] .td-spots {
+    display: none;
+  }
+  .td[data-pinned] .td-copy h2 {
+    font-size: clamp(2.6rem, 13vw, 4rem);
+  }
+  .td[data-pinned] .td-copy .mt-8 {
+    margin-top: 0.75rem;
+  }
+  .td-persp {
+    width: min(100%, 52vh);
+  }
+  .td-dot-label {
+    font-size: 0.72rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .td-dot[data-on]::after {
+    animation: none;
+  }
+}
+
+/* =====================================================================
+   Contact: the address at full size, and a UART line to type on.
+   ===================================================================== */
+.contact-mail {
+  font-size: clamp(1.9rem, 8vw, 8rem);
+  line-height: 0.9;
+  overflow-wrap: anywhere;
+}
+.uart {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0));
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.9);
+}
+.uart-scope {
+  position: relative;
+  height: 9.5rem;
+  overflow: hidden;
+  background-image: linear-gradient(90deg, var(--scope-grid) 1px, transparent 1px);
+  background-size: 44px 100%;
+}
+.uart-idle {
+  /* the line idles high */
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(2.4rem + 1px);
+  height: 2px;
+  background: var(--ch-uart);
+  opacity: 0.85;
+  box-shadow: 0 0 10px rgba(237, 212, 0, 0.45);
+}
+.uart-row {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: flex-end;
+}
+.uart-cell {
+  position: relative;
+  flex: 0 0 auto;
+  height: 100%;
+  background: var(--scope-bg);
+  animation: uart-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.uart-wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 2.4rem;
+  width: 100%;
+  height: 3.6rem;
+  overflow: visible;
+}
+.uart-wave path {
+  fill: none;
+  stroke: var(--ch-uart);
+  stroke-width: 2px;
+  filter: drop-shadow(0 0 4px rgba(237, 212, 0, 0.5));
+}
+.uart-char {
+  position: absolute;
+  top: 0.55rem;
+  left: 2px;
+  right: 2px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: #0b1013;
+  background: var(--ch-uart);
+  border-radius: 3px;
+  line-height: 1.35rem;
+  white-space: pre;
+}
+.uart-hex {
+  position: absolute;
+  bottom: 0.9rem;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--scope-ink-2);
+}
+@keyframes uart-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .uart-cell {
+    animation: none;
+  }
+}
+
+/* Experience: a role told around one full-bleed photo */
+.xp-shade {
+  background: linear-gradient(180deg, rgba(8, 11, 13, 0.35) 0%, rgba(8, 11, 13, 0.15) 30%, rgba(8, 11, 13, 0.82) 72%, rgba(8, 11, 13, 0.96) 100%);
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .xp-photo {
+      animation: xp-drift linear both;
+      animation-timeline: view();
+    }
+    @keyframes xp-drift {
+      from {
+        transform: scale(1.18) translateY(-6%);
+      }
+      to {
+        transform: scale(1.18) translateY(6%);
+      }
+    }
+  }
+}

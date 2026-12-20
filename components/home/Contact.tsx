@@ -1,57 +1,64 @@
 import { site } from '@/content/site';
-import { Section } from '@/components/ui/Section';
-import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { CopyButton } from './CopyButton';
-import { BusMonitor } from './BusMonitor';
-import { PartsTray } from './parts/PartsTray';
+import { UartComposer } from './UartComposer';
 
+const links = [
+  { href: site.links.github, label: 'GitHub', icon: 'github' as const },
+  { href: site.links.linkedin, label: 'LinkedIn', icon: 'linkedin' as const },
+  { href: site.links.wiredVillage, label: 'The Wired Village', icon: 'out' as const },
+];
+
+/** The ending: a dark bench, the address at full size, and a line you can transmit on. */
 export function Contact() {
+  const [user, domain] = site.email.split('@');
   return (
-    <Section id="contact" n="8" title="Contact" note="Roles, talks, collaborations, CTF hardware. Email is quickest.">
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-end">
-        <div>
-          <a
-            href={`mailto:${site.email}`}
-            className="wide group block text-[clamp(1.2rem,5.4vw,2.6rem)] font-[800] leading-[1.05] tracking-[-0.03em] transition-colors hover:text-signal lg:text-[clamp(1.6rem,2.7vw,2.6rem)]"
-          >
-            <span className="whitespace-nowrap">{site.email.split('@')[0]}</span>
-            <wbr />
-            <span className="whitespace-nowrap">@{site.email.split('@')[1]}</span>
-          </a>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <Button href={`mailto:${site.email}`} magnetic icon={<Icon name="mail" />}>
-              Write an email
-            </Button>
-            <CopyButton text={site.email} label="Copy address" />
-            <Button href={site.resume} variant="line" download icon={<Icon name="down" />}>
-              Résumé PDF
-            </Button>
-          </div>
-          <ul className="mt-8 grid max-w-xl grid-cols-1 border-t border-rule-strong text-[0.95rem] sm:grid-cols-2 sm:gap-x-8">
-            <li className="border-b border-rule">
-              <a href={site.links.github} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center gap-3 py-2 hover:text-signal">
-                <Icon name="github" /> GitHub <span className="ml-auto text-[0.8rem] text-ink-3">gautham-sai05</span>
-              </a>
-            </li>
-            <li className="border-b border-rule">
-              <a href={site.links.linkedin} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center gap-3 py-2 hover:text-signal">
-                <Icon name="linkedin" /> LinkedIn
-              </a>
-            </li>
-            <li className="border-b border-rule">
-              <a href={site.links.wiredVillage} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center gap-3 py-2 hover:text-signal">
-                <Icon name="out" /> The Wired Village
-              </a>
-            </li>
-            <li className="flex min-h-11 items-center gap-3 border-b border-rule py-2">
-              <span className="mono text-[0.7rem] text-ink-3">discord</span> {site.discord}
-            </li>
-          </ul>
+    <section id="contact" aria-labelledby="contact-title" className="relative overflow-hidden bg-[var(--scope-bg)] text-[var(--scope-ink)]">
+      <div className="shell relative pb-16 pt-24 md:pb-20 md:pt-32">
+        <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2">
+          <p className="mono text-xs text-[var(--ch-sig)]" aria-hidden="true">
+            8
+          </p>
+          <h2 id="contact-title" className="wide text-[1.15rem] font-[650] text-white">
+            Contact
+          </h2>
+          <p className="text-[0.95rem] text-[var(--scope-ink-2)]">Roles, talks, collaborations, CTF hardware. Email is quickest.</p>
         </div>
-        <BusMonitor />
+
+        <a href={`mailto:${site.email}`} className="contact-mail display group mt-8 block text-white transition-colors hover:text-[var(--ch-uart)]">
+          <span className="block">{user}</span>
+          <span className="block text-[var(--scope-ink-2)] transition-colors group-hover:text-[var(--ch-uart)]">@{domain}</span>
+        </a>
+
+        <div className="mt-8 flex flex-wrap items-center gap-x-2 gap-y-3">
+          <CopyButton text={site.email} label="Copy address" dark />
+          <a
+            href={site.resume}
+            download=""
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 px-5 font-semibold text-white transition-colors hover:border-white"
+          >
+            <Icon name="down" /> Résumé PDF
+          </a>
+          {links.map((l) => (
+            <a
+              key={l.label}
+              href={l.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-2 px-3 text-[0.95rem] text-[var(--scope-ink)] transition-colors hover:text-white"
+            >
+              <Icon name={l.icon} /> {l.label}
+            </a>
+          ))}
+          <span className="inline-flex min-h-11 items-center gap-2 px-3 text-[0.95rem]">
+            <span className="mono text-[0.75rem] text-[var(--scope-ink-2)]">discord</span> {site.discord}
+          </span>
+        </div>
+
+        <div className="mt-14 md:mt-20">
+          <UartComposer />
+        </div>
       </div>
-      <PartsTray />
-    </Section>
+    </section>
   );
 }

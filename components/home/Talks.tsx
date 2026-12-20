@@ -11,7 +11,7 @@ const bands = {
 
 export function Talks() {
   return (
-    <Section id="talks" n="3" title="Talks" note="Arsenal at Black Hat, a devroom at IndiaFOSS, and the bi0s meetup." hint="Give a badge a nudge">
+    <Section className="bg-bg-3" id="talks" n="3" title="Talks" note="Arsenal at Black Hat, a devroom at IndiaFOSS, and the bi0s meetup." hint="Give a badge a nudge">
       <ul className="-mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-6 pt-2 [scrollbar-width:thin] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 xl:grid-cols-4">
         {talks.map((t, i) => {
           const band = bands[t.band];

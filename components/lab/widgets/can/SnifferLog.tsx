@@ -26,10 +26,9 @@ function Row({ e, perSecond, compact }: { e: LogEntry; perSecond: number; compac
   const hex = e.data.map(hex2).join(' ').padEnd(20, ' ');
   return (
     <li className="whitespace-pre" style={{ color: e.spoofed ? 'var(--ch-sig)' : undefined }}>
-      <span className="text-[var(--scope-ink-2)]">{ts}</span>{'  '}
+      <span className="hidden text-[var(--scope-ink-2)] sm:inline">{ts}{'  '}</span>
       <span style={{ color: e.spoofed ? undefined : attack ? 'var(--ch-sig)' : 'var(--ch-can)' }}>{hex3(e.id)}</span>
-      {'  '}
-      <span className="text-[var(--scope-ink-2)]">[{e.data.length}]</span>
+      <span className="hidden text-[var(--scope-ink-2)] sm:inline">{'  '}[{e.data.length}]</span>
       {'  '}
       {hex}
       {'  '}

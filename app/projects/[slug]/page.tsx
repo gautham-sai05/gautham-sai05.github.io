@@ -51,7 +51,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <p className="mono text-[0.72rem] text-ink-3">
               {p.kind} <span className="text-rule-strong">/</span> {p.year}
             </p>
-            <h1 className="display mt-3 text-[clamp(2.6rem,7vw,6.2rem)]">{p.title}</h1>
+            <h1 className="display mt-3 [overflow-wrap:normal]" style={{ fontSize: titleSize(p.title) }}>
+              {p.title}
+            </h1>
           </div>
           <div>
             <p className="wide max-w-[34ch] text-[clamp(1.15rem,1.8vw,1.4rem)] font-[560] leading-[1.25]">{p.line}</p>
@@ -180,4 +182,13 @@ function SectionBlock({ heading, body, points }: { heading: string; body?: strin
       </div>
     </>
   );
+}
+
+/** Size the title so its longest word fits the column at every width: no mid-word breaks. */
+function titleSize(title: string) {
+  const longest = Math.max(...title.split(/\s+/).map((w) => w.length));
+  // Archivo at wdth 125 / 800 runs about 0.74em per character.
+  const vw = (88 / (longest * 0.74)).toFixed(2);
+  const lg = (47 / (longest * 0.74)).toFixed(2);
+  return `clamp(1.75rem, min(7vw, ${vw}vw), min(6.2rem, ${lg}vw))`;
 }
