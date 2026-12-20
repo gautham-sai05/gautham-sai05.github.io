@@ -300,7 +300,7 @@ export const ports: Port[] = [
       { name: 'Embedded sec', uses: ['CompatrIoT'] },
       { name: 'Side-channel', uses: ['IndiaFOSS 2026 talk', 'bi0s Meetup talk'] },
       { name: 'Automotive', uses: ['CAN Bus toolkit', 'CompatrIoT'] },
-      { name: 'CTF dev', uses: ['CompatrIoT (18 challenges)', 'Vanguard'] },
+      { name: 'CTF dev', uses: ['bi0sCTF hardware challenges', 'CompatrIoT (18 challenges)', 'Vanguard'] },
       { name: 'PCB design', uses: ['Vanguard', 'Theyyam badge'] },
       { name: 'Schematics', uses: ['Theyyam badge'] },
       { name: 'Circuits', uses: ['Smart anti-tremor glove'] },

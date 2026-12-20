@@ -1,7 +1,7 @@
 'use client';
 
 import { TransitionLink as Link } from '@/components/fx/transition/TransitionLink';
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Project } from '@/content/projects';
 import { Icon } from '@/components/ui/Icon';
 import { RfResults } from '@/components/work/RfResults';
@@ -311,12 +311,64 @@ function XrayPlay() {
   const [play, setPlay] = useState(false);
   const [on, setOn] = useState(0);
   const [wob, setWob] = useState(0);
+  const [full, setFull] = useState(false);
+  const copper = useRef<HTMLDivElement>(null);
+  const box = useRef<DOMRect | null>(null);
+  const raf = useRef(0);
+  const hold = useRef(0);
+  const lensOn = xray && !back;
+
+  // X-ray lens: the rect is read once per enter/press, each move only writes two vars.
+  const measure = () => {
+    box.current = copper.current?.getBoundingClientRect() ?? null;
+  };
+  const aim = (e: React.PointerEvent) => {
+    const el = copper.current;
+    if (!lensOn || !el) return;
+    if (!box.current) measure();
+    const r = box.current!;
+    const x = e.clientX - r.left;
+    const y = e.clientY - r.top;
+    window.clearTimeout(hold.current);
+    cancelAnimationFrame(raf.current);
+    raf.current = requestAnimationFrame(() => {
+      el.style.setProperty('--mx', `${x}px`);
+      el.style.setProperty('--my', `${y}px`);
+      el.dataset.lens = '';
+    });
+  };
+  const drop = (e: React.PointerEvent) => {
+    const el = copper.current;
+    box.current = null;
+    if (!el) return;
+    cancelAnimationFrame(raf.current);
+    window.clearTimeout(hold.current);
+    if (e.pointerType === 'mouse') delete el.dataset.lens;
+    else hold.current = window.setTimeout(() => delete el.dataset.lens, 1500);
+  };
+  useEffect(() => {
+    const el = copper.current;
+    if (!lensOn && el) delete el.dataset.lens;
+    return () => {
+      cancelAnimationFrame(raf.current);
+      window.clearTimeout(hold.current);
+    };
+  }, [lensOn]);
 
   return (
     <div className="stage-fit flex-col gap-3">
-      <div className="xr-persp w-[min(100%,26rem)]">
+      <div
+        className="xr-persp w-[min(100%,26rem)]"
+        style={{ touchAction: lensOn ? 'none' : undefined }}
+        onPointerEnter={lensOn ? measure : undefined}
+        onPointerDown={lensOn ? (e) => (measure(), aim(e)) : undefined}
+        onPointerMove={lensOn ? aim : undefined}
+        onPointerLeave={lensOn ? drop : undefined}
+        onPointerUp={lensOn ? (e) => e.pointerType !== 'mouse' && drop(e) : undefined}
+        onPointerCancel={lensOn ? drop : undefined}
+      >
         <div className="xr-card" data-back={back || undefined}>
-          <div className="xr-face" data-wob={wob ? (wob % 2 ? 'a' : 'b') : undefined} onPointerDown={() => setWob((w) => w + 1)}>
+          <div className="xr-face" data-wob={wob ? (wob % 2 ? 'a' : 'b') : undefined} onPointerDown={() => !lensOn && setWob((w) => w + 1)}>
             <Img
               src="/images/vanguard-badge/cutout.webp"
               alt="Vanguard badge, front: black PCB shaped like a fighter craft, with a colour display, a spring antenna, a red joystick and buttons"
@@ -325,7 +377,7 @@ function XrayPlay() {
               className="absolute inset-0 h-full w-full object-contain"
             />
             <PlayableBadge off={back || xray} open={play} onOpen={() => setPlay(true)} onClose={() => setPlay(false)} />
-            <div className={cn('xr-copper', bs.copper)} data-on={(xray && !back) || undefined} aria-hidden="true">
+            <div ref={copper} className={cn('xr-copper', bs.copper)} data-on={lensOn || undefined} data-full={(lensOn && full) || undefined} aria-hidden="true">
               <Img src="/images/vanguard-badge/xray-bcu.webp" alt="" w={1400} h={1340} className="h-full w-full" />
             </div>
             <Dots list={spots.front} active={back ? -1 : on} onPick={setOn} hidden={back} />
@@ -350,7 +402,12 @@ function XrayPlay() {
         <button type="button" className="btn-line" onClick={() => (setBack(false), setXray(false), setPlay(true))}>
           Play
         </button>
-        <button type="button" className={cn('mono', bs.xrayBtn)} aria-pressed={xray} disabled={back} onClick={() => setXray((x) => !x)}>
+        <button type="button" className={cn('mono', bs.xrayBtn)} aria-pressed={xray}
+          disabled={back}
+          onClick={() => setXray((x) => !x)}
+          onFocus={(e) => setFull(e.currentTarget.matches(':focus-visible') || matchMedia('(prefers-reduced-motion: reduce)').matches)}
+          onBlur={() => setFull(false)}
+        >
           x-ray
         </button>
       </div>
